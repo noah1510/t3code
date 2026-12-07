@@ -208,6 +208,8 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`clone cache`,
     msg({ context: "settings search keyword" })`background compaction`,
     msg({ context: "settings search keyword" })`agent feedback`,
+    "termux",
+    msg({ context: "settings search keyword" })`local shell`,
   ],
   SettingsEnvironmentMaintenance: [
     msg({ context: "settings search keyword" })`updates`,
