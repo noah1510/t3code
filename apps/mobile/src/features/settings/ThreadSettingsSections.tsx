@@ -13,6 +13,7 @@ import { AutoSettleDaysField } from "./components/AutoSettleDaysField";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
+import { StackActions, useNavigation } from "@react-navigation/native";
 import type { ComponentProps } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,6 +26,7 @@ import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/prefer
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
+import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { SettingsScreen } from "./components/SettingsScreen";
@@ -39,6 +41,7 @@ import {
 export function SettingsLabsRouteScreen() {
   const m = useMessages();
   const gt = useGT();
+  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const preferences = useAtomValue(mobilePreferencesAtom);
@@ -118,6 +121,19 @@ export function SettingsLabsRouteScreen() {
             {gt`Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.`}
           </Text>
         </View>
+        {Platform.OS === "android" ? (
+          <SettingsSection
+            title={gt`Termux Shell`}
+            footer={gt`Runs a localhost PTY bridge invisibly via Termux’s RUN_COMMAND API so you can use a local Termux shell inside T3 Code.`}
+          >
+            <SettingsRow
+              icon="terminal"
+              label={gt`Open Termux Shell`}
+              value={gt`Android prototype`}
+              onPress={() => navigation.dispatch(StackActions.push("TermuxShell"))}
+            />
+          </SettingsSection>
+        ) : null}
         <MachineBetaSection
           title={gt`Thread groups`}
           icon="square.grid.2x2"
