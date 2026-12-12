@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Runs before CLI dispatch without loading the Effect graph.
+// oxlint-disable effecttsgo/node-builtin-import -- Runs before CLI dispatch without loading the Effect graph.
 import * as NodeCrypto from "node:crypto";
 import * as NodeModule from "node:module";
 import * as NodeOS from "node:os";

@@ -1,26 +1,5 @@
 import type { EnvironmentId } from "@t3tools/contracts";
-import { describe, expect, it, vi } from "vite-plus/test";
-
-vi.mock("react-native", () => ({ Platform: { OS: "android" } }));
-vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
-vi.mock("expo-secure-store", () => ({
-  getItemAsync: vi.fn(async () => null),
-  setItemAsync: vi.fn(async () => {}),
-}));
-vi.mock("../../connection/catalog", () => ({
-  environmentCatalog: {
-    catalogValueAtom: {},
-    retryNow: {},
-  },
-}));
-vi.mock("../../state/atom-registry", () => ({
-  appAtomRegistry: {
-    get: vi.fn(() => ({ entries: new Map() })),
-  },
-}));
-vi.mock("../../state/use-remote-environment-registry", () => ({
-  pairEnvironment: vi.fn(async () => ({ ok: true, error: null })),
-}));
+import { describe, expect, it } from "vite-plus/test";
 
 import type { SavedRemoteConnection } from "../../lib/connection";
 import {
@@ -29,7 +8,7 @@ import {
   hasSavedLocalhostConnection,
   isLoopbackOriginUrl,
   parsePairingCreateOutput,
-} from "./termuxLocalServer";
+} from "./termuxLocalServerLogic";
 import {
   buildTermuxT3PairingCommand,
   buildTermuxT3ServerLaunchCommand,

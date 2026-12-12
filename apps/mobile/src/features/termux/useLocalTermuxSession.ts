@@ -23,11 +23,11 @@ import {
 import {
   ensureAndPairLocalTermuxServer,
   getTermuxAutoManageServerSnapshot,
-  hasSavedLocalhostConnection,
   setTermuxAutoManageServer,
   stopManagedLocalTermuxServer,
   subscribeTermuxAutoManageServer,
 } from "./termuxLocalServer";
+import { hasSavedLocalhostConnection } from "./termuxLocalServerLogic";
 import {
   appendLocalTermuxOutput,
   buildTermuxBridgeShutdownUrl,
@@ -148,59 +148,55 @@ export function useLocalTermuxSession(options?: {
     }
     setIsConnectingLocalServer(true);
     setServerLaunchNotice(m(msg("Starting and pairing local T3 Code server on 127.0.0.1…")));
-    try {
-      const outcome = await ensureAndPairLocalTermuxServer({
-        port: DEFAULT_TERMUX_T3_SERVER_PORT,
-        workdir,
-        startIfNotRunning: true,
-        savedConnectionsById: appAtomRegistry.get(savedConnectionsByIdAtom),
-      });
-      if (!mountedRef.current) return;
-      switch (outcome.status) {
-        case "paired":
-          setServerLaunchNotice(
-            outcome.startedServer
-              ? m(
-                  msg`Started local T3 Code server in Termux and added ${{ origin: outcome.origin }} automatically.`,
-                )
-              : m(
-                  msg`Paired running local T3 Code server at ${{ origin: outcome.origin }} automatically.`,
-                ),
-          );
-          break;
-        case "already_connected":
-          setServerLaunchNotice(
-            outcome.startedServer
-              ? m(
-                  msg`Started local T3 Code server in Termux and reconnected ${{ origin: outcome.origin }}.`,
-                )
-              : m(
-                  msg`Local T3 Code server (${{ origin: outcome.origin }}) is already running and connected.`,
-                ),
-          );
-          break;
-        case "failed":
-          setServerLaunchNotice(outcome.error);
-          break;
-        case "unavailable":
-          setServerLaunchNotice(
-            m(
-              msg(
-                "Termux and RUN_COMMAND permission are required before starting the local server.",
-              ),
-            ),
-          );
-          break;
-        case "not_running":
-          setServerLaunchNotice(
-            m(msg`Local T3 Code server is not running on ${{ origin: outcome.origin }}.`),
-          );
-          break;
-      }
-    } finally {
+    const outcome = await ensureAndPairLocalTermuxServer({
+      port: DEFAULT_TERMUX_T3_SERVER_PORT,
+      workdir,
+      startIfNotRunning: true,
+      savedConnectionsById: appAtomRegistry.get(savedConnectionsByIdAtom),
+    }).finally(() => {
       if (mountedRef.current) {
         setIsConnectingLocalServer(false);
       }
+    });
+    if (!mountedRef.current) return;
+    switch (outcome.status) {
+      case "paired":
+        setServerLaunchNotice(
+          outcome.startedServer
+            ? m(
+                msg`Started local T3 Code server in Termux and added ${{ origin: outcome.origin }} automatically.`,
+              )
+            : m(
+                msg`Paired running local T3 Code server at ${{ origin: outcome.origin }} automatically.`,
+              ),
+        );
+        break;
+      case "already_connected":
+        setServerLaunchNotice(
+          outcome.startedServer
+            ? m(
+                msg`Started local T3 Code server in Termux and reconnected ${{ origin: outcome.origin }}.`,
+              )
+            : m(
+                msg`Local T3 Code server (${{ origin: outcome.origin }}) is already running and connected.`,
+              ),
+        );
+        break;
+      case "failed":
+        setServerLaunchNotice(outcome.error);
+        break;
+      case "unavailable":
+        setServerLaunchNotice(
+          m(
+            msg("Termux and RUN_COMMAND permission are required before starting the local server."),
+          ),
+        );
+        break;
+      case "not_running":
+        setServerLaunchNotice(
+          m(msg`Local T3 Code server is not running on ${{ origin: outcome.origin }}.`),
+        );
+        break;
     }
   }, [refreshStatus, workdir]);
 
@@ -425,19 +421,17 @@ export function useLocalTermuxSession(options?: {
 
   const stopLocalT3Server = useCallback(async () => {
     setIsConnectingLocalServer(true);
-    try {
-      const outcome = await stopManagedLocalTermuxServer({ workdir });
-      if (!mountedRef.current) return;
-      setServerLaunchNotice(
-        outcome.ok
-          ? m(msg("Stopped the managed local T3 Code server in Termux."))
-          : (outcome.error ?? m(msg("Could not stop the local T3 Code server in Termux."))),
-      );
-    } finally {
+    const outcome = await stopManagedLocalTermuxServer({ workdir }).finally(() => {
       if (mountedRef.current) {
         setIsConnectingLocalServer(false);
       }
-    }
+    });
+    if (!mountedRef.current) return;
+    setServerLaunchNotice(
+      outcome.ok
+        ? m(msg("Stopped the managed local T3 Code server in Termux."))
+        : (outcome.error ?? m(msg("Could not stop the local T3 Code server in Termux."))),
+    );
   }, [workdir]);
 
   const toggleAutoManageServer = useCallback(
