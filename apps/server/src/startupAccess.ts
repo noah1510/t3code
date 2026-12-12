@@ -1,14 +1,16 @@
 // oxlint-disable effecttsgo/node-builtin-import -- The private-network gate guards the node:http server.
 import type * as NodeHttp from "node:http";
-import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
 
 import {
   formatHostForUrl,
-  isPrivateNetworkHost,
   isSharedAddressSpaceHost,
   isWildcardHost,
 } from "@t3tools/shared/hostClassification";
+import {
+  acceptsPrivateNetworkConnection,
+  isPrivateNetworkAddress,
+} from "./httpResponseErrorGuard.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { QrCode } from "@t3tools/shared/qrCode";
 import { buildPairingAppLink } from "@t3tools/shared/remote";
@@ -65,28 +67,7 @@ const LINUX_CONTAINER_INTERFACE = /^(ve-|vb-|vz-)/;
 export const isVirtualInterface = (name: string, platform: NodeJS.Platform): boolean =>
   VIRTUAL_INTERFACE.test(name) || (platform === "linux" && LINUX_CONTAINER_INTERFACE.test(name));
 
-/**
- * Loopback or private-range IPv4 (LAN, tailnet, CGNAT), not link-local, in
- * plain or IPv4-mapped IPv6 form.
- */
-export const isPrivateNetworkAddress = (address: string): boolean => {
-  const ipv4 = address.replace(/^::ffff:/i, "");
-  return NodeNet.isIPv4(ipv4) && !ipv4.startsWith("169.254.") && isPrivateNetworkHost(ipv4);
-};
-
-/**
- * A private-network listener binds every interface but serves only
- * connections that stay on loopback, a LAN, or the tailnet. Both ends must be
- * private: a cloud VM or a router port forward hands public clients to a
- * private local address.
- */
-export const acceptsPrivateNetworkConnection = (socket: {
-  readonly localAddress?: string | undefined;
-  readonly remoteAddress?: string | undefined;
-}): boolean =>
-  [socket.localAddress, socket.remoteAddress].every(
-    (address) => address !== undefined && isPrivateNetworkAddress(address),
-  );
+export { acceptsPrivateNetworkConnection, isPrivateNetworkAddress };
 
 const CLOSED_CONNECTION_LOG_INTERVAL_NANOS = 60_000_000_000n;
 

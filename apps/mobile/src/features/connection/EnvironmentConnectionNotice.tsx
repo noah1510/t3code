@@ -17,10 +17,12 @@ function noticeTitle(
   phase: EnvironmentConnectionPhase,
   environmentLabel: string,
   awaitingApproval: boolean,
+  serverStarting: boolean,
   resolve: MessageResolver,
 ): string {
   const environment = environmentLabel;
   if (awaitingApproval) return resolve(msg`Waiting for ${{ environment }} to approve this device`);
+  if (serverStarting) return resolve(msg`Starting ${{ environment }}...`);
   switch (phase) {
     case "offline":
       return resolve(msg("You are offline"));
@@ -68,9 +70,10 @@ function noticeDetail(
   resource: ConnectionNoticeResource,
   error: string | null,
   awaitingApproval: boolean,
+  serverStarting: boolean,
   resolve: MessageResolver,
 ): string {
-  if (error && awaitingApproval) return error;
+  if (error && (awaitingApproval || serverStarting)) return error;
   if (error) {
     return phase === "reconnecting"
       ? resolve(msg`The app will keep retrying automatically. ${{ error }}`)
@@ -123,6 +126,7 @@ export function EnvironmentConnectionNotice(props: {
             props.connection.phase,
             props.environmentLabel,
             props.connection.awaitingApproval === true,
+            props.connection.serverStarting === true,
             m,
           )}
         </Text>
@@ -132,6 +136,7 @@ export function EnvironmentConnectionNotice(props: {
             props.resource,
             connectionErrorText(props.connection, m),
             props.connection.awaitingApproval === true,
+            props.connection.serverStarting === true,
             m,
           )}
           {props.connection.traceId ? (

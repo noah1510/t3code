@@ -115,6 +115,7 @@
   "048e5d07e2ae001e": "Ditt transkriberingsval har ändrats.",
   "a10ccb794f8ad2a5": "Installera en transkriberingsmodell för den här miljön under Inställningar → Röst och försök sedan igen.",
   "8d43a9845a4ebde2": ["Väntar på att ", ["environment"], " godkänner den här enheten"],
+  "fef1b5fdb4ae83f5": ["Starting ", ["environment"], "..."],
   "710b4429b8e77959": "Du är offline",
   "cb9df5ba8a245f8d": ["Ansluter till ", ["environment"], "..."],
   "47f91f5f7d17acdf": ["Återansluter till ", ["environment"], "..."],
@@ -7444,6 +7445,16 @@
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    ["host"],
+    " is upgrading its database (",
+    ["current"],
+    " of ",
+    ["total"],
+    ")"
+  ],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
   "48914c27b7c236c1": [["host"], " kör en äldre T3 Code"],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
@@ -7497,6 +7508,7 @@
     ["host"],
     "."
   ],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
   "2cdb53a074eaf3e2": ["Uppdatera T3 Code på ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktivera automatiskt datum och tid på den här enheten och på ",
@@ -7673,6 +7685,7 @@
   "967e098b5f1cd486": "Tillgänglig",
   "e5178e2feb17b236": "Ansluter...",
   "fc6c336587b4276a": "Väntar på godkännande på värden",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
   "ad23f0f364e5ddc1": ["Det gick inte att ansluta. Återansluter... Orsak: ", ["error"]],
   "41fc7348cf720a15": "Återansluter...",
   "3f7a4f552eb9ee75": "Ansluten",
@@ -7891,6 +7904,7 @@
     ["timeoutMs"],
     " ms."
   ],
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
   "62111f83eab9de94": ["Fjärrmiljöns slutpunkt returnerade ett ogiltigt svar från ", ["url"], "."],
   "35348754fe18ee78": ["Kunde inte hämta fjärrmiljöns slutpunkt ", ["url"], " (", ["cause"], ")."],
   "699cbc0e36dd2d82": [["host"], " kunde inte upprätta en WebSocket-anslutning."],
@@ -11531,6 +11545,7 @@
   "f7b7925a1f069786": "Försök igen innan du lämnar den här skärmen.",
   "126e9cbfa92cec84": "Välj miljöer du litar på för att dela PR-data och använda varandras åtkomst till versionshantering. Aktivera båda miljöerna. Gäller bara den här klienten.",
   "099277a4acd415fa": "Parkoppla med QR-kod eller adress",
+  "68ef7cc6c3cc27bb": "Starting",
   "98ea6718b81be04d": ["Behörigheterna har ändrats för ", ["environment"]],
   "84e3d9146dd3e79f": "Den här anslutningen använder fortfarande de gamla behörigheterna, så vissa åtgärder kanske inte längre är tillgängliga. Parkoppla igen med en ny länk med de behörigheter du behöver.",
   "c3aeaa45820bf6e8": "Uppfattat",

@@ -295,8 +295,9 @@ export const make = Effect.gen(function* () {
         onSuccess: () => Effect.fail(transportError),
         onFailure: (mapped) =>
           Effect.fail(
-            mapped._tag === "ConnectionBlockedError" &&
-              (mapped.reason === "authentication" || mapped.reason === "permission")
+            (mapped._tag === "ConnectionBlockedError" &&
+              (mapped.reason === "authentication" || mapped.reason === "permission")) ||
+              (mapped._tag === "ConnectionTransientError" && mapped.reason === "server-starting")
               ? mapped
               : transportError,
           ),

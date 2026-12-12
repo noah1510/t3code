@@ -1099,6 +1099,7 @@ export function NewTaskDraftScreen(props: {
           connectionState,
           environmentRuntime?.connectionAwaitingApproval === true,
           m,
+          environmentRuntime?.connectionServerStarting === true,
         )}
         connectionError={
           environmentRuntime ? runtimeConnectionErrorText(environmentRuntime, m) : null

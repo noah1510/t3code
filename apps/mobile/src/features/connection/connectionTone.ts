@@ -8,10 +8,18 @@ export function connectionTone(
   state: RemoteClientConnectionState,
   awaitingApproval?: boolean,
   resolve: MessageResolver = m,
+  serverStarting?: boolean,
 ): StatusTone {
   if (state === "reconnecting" && awaitingApproval) {
     return {
       label: resolve(msg("Waiting for approval")),
+      pillClassName: "bg-update",
+      textClassName: "text-update-foreground",
+    };
+  }
+  if (state === "reconnecting" && serverStarting) {
+    return {
+      label: resolve(msg({ context: "connection status" })`Starting`),
       pillClassName: "bg-update",
       textClassName: "text-update-foreground",
     };

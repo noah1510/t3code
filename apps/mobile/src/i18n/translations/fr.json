@@ -119,6 +119,7 @@
   "048e5d07e2ae001e": "Votre choix de transcription a changé.",
   "a10ccb794f8ad2a5": "Installez un modèle de transcription pour cet environnement dans Paramètres → Voix, puis réessayez.",
   "8d43a9845a4ebde2": ["En attente de l’approbation de cet appareil par ", ["environment"]],
+  "fef1b5fdb4ae83f5": ["Starting ", ["environment"], "..."],
   "710b4429b8e77959": "Vous êtes hors ligne",
   "cb9df5ba8a245f8d": ["Connexion à ", ["environment"], "..."],
   "47f91f5f7d17acdf": ["Reconnexion à ", ["environment"], "..."],
@@ -7527,6 +7528,16 @@
   "061db4286660c980": "Cet appareil est hors ligne",
   "7ada273df5553bca": "Cet appareil charge encore sa connexion T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " attend que quelqu’un approuve cet appareil"],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    ["host"],
+    " is upgrading its database (",
+    ["current"],
+    " of ",
+    ["total"],
+    ")"
+  ],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
   "48914c27b7c236c1": [["host"], " utilise une ancienne version de T3 Code"],
   "1264a8595d7f54c0": "L’horloge de cet appareil est décalée",
   "4b3c32488aeb6888": ["La session de cet appareil sur ", ["host"], " a expiré"],
@@ -7584,6 +7595,7 @@
     ["host"],
     "."
   ],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
   "2cdb53a074eaf3e2": ["Mettez à jour T3 Code sur ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Activez la date et l’heure automatiques sur cet appareil et sur ",
@@ -7760,6 +7772,7 @@
   "967e098b5f1cd486": "Disponible",
   "e5178e2feb17b236": "Connexion...",
   "fc6c336587b4276a": "En attente d’approbation sur l’hôte",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
   "ad23f0f364e5ddc1": ["Échec de la connexion. Reconnexion... Raison : ", ["error"]],
   "41fc7348cf720a15": "Reconnexion...",
   "3f7a4f552eb9ee75": "Connecté",
@@ -8006,6 +8019,7 @@
     ["timeoutMs"],
     " ms."
   ],
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
   "62111f83eab9de94": [
     "Le point de terminaison distant de l’environnement a renvoyé une réponse non valide depuis ",
     ["url"],
@@ -11691,6 +11705,7 @@
   "f7b7925a1f069786": "Réessayez avant de quitter cet écran.",
   "126e9cbfa92cec84": "Choisissez les environnements auxquels vous faites confiance pour partager les données des PR et utiliser l’accès à la gestion de versions des uns et des autres. Activez les deux environnements. Ne s’applique qu’à ce client.",
   "099277a4acd415fa": "Associez un appareil avec un code QR ou une adresse",
+  "68ef7cc6c3cc27bb": "Starting",
   "98ea6718b81be04d": ["Les autorisations ont changé pour ", ["environment"]],
   "84e3d9146dd3e79f": "Cette connexion utilise encore les anciennes autorisations ; certaines actions peuvent donc ne plus être disponibles. Appairez-la à nouveau avec un nouveau lien qui a les autorisations nécessaires.",
   "c3aeaa45820bf6e8": "Compris",

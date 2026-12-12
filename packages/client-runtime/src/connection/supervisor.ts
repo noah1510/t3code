@@ -61,6 +61,11 @@ const SESSION_LOSS_RETRY_DELAY_MS = 250;
 const APPROVAL_PENDING_RETRY_DELAY_MS = 4_000;
 // A request lives 10 minutes; past that nobody is approving, so a forgotten device backs off.
 const APPROVAL_PENDING_FAST_RETRIES = 150;
+// The server answered HTTP 503 ("starting"); poll on a short fixed cadence without climbing backoff.
+const SERVER_STARTING_DEFAULT_RETRY_DELAY_MS = 1_000;
+const SERVER_STARTING_MIN_RETRY_DELAY_MS = 500;
+// ~3 minutes of fast polling covers cold startup and large migrations; past that, fall back to backoff.
+const SERVER_STARTING_FAST_RETRIES = 180;
 // A cold server with a large database can take longer than 15 seconds to
 // answer, and that is not a reason to drop a working connection.
 const CONNECTION_ESTABLISHMENT_TIMEOUT = "15 seconds";
@@ -237,6 +242,16 @@ function retryMaxDelayMs(routes: ReadonlyArray<ConnectionRoute>): number {
   return routes.length > 0 && routes.every((route) => connectionRouteKind(route) === "loopback")
     ? LOOPBACK_RETRY_MAX_DELAY_MS
     : RETRY_MAX_DELAY_MS;
+}
+
+function serverStartingRetryDelayMs(retryAfterMs: number | undefined): number {
+  if (retryAfterMs === undefined || !Number.isFinite(retryAfterMs)) {
+    return SERVER_STARTING_DEFAULT_RETRY_DELAY_MS;
+  }
+  return Math.min(
+    RETRY_MAX_DELAY_MS,
+    Math.max(SERVER_STARTING_MIN_RETRY_DELAY_MS, Math.round(retryAfterMs)),
+  );
 }
 
 function retryDelayMs(
@@ -1665,15 +1680,17 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
 
   const run = Effect.fnUntraced(function* () {
     let failureCount = 0;
-    // Approval waits count as attempts but not toward backoff, so a later outage starts low.
+    // Approval and startup waits count as attempts but not toward backoff, so a later outage starts low.
     let backoffFailures = 0;
     let approvalWaits = 0;
+    let serverStartingWaits = 0;
     let latestFailure: ConnectionAttemptError | null = null;
     let pendingRetry = Option.none<PendingRetryTrace>();
     const resetRetryLadder = () => {
       failureCount = 0;
       backoffFailures = 0;
       approvalWaits = 0;
+      serverStartingWaits = 0;
       pendingRetry = Option.none();
     };
     let replacing = false;
@@ -1684,6 +1701,7 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
         failureCount = 0;
         backoffFailures = 0;
         approvalWaits = 0;
+        serverStartingWaits = 0;
         latestFailure = null;
         pendingRetry = Option.none();
       }
@@ -1789,23 +1807,37 @@ export const make = Effect.fn("EnvironmentSupervisor.make")(function* (
       const firstLoss = outcome.established && failureCount === 0;
       failureCount += 1;
       if (error.reason === "approval-pending") approvalWaits += 1;
+      if (error.reason === "server-starting") serverStartingWaits += 1;
       const awaitingApproval =
         error.reason === "approval-pending" && approvalWaits <= APPROVAL_PENDING_FAST_RETRIES;
-      if (!awaitingApproval) backoffFailures += 1;
+      const serverStartingFast =
+        error.reason === "server-starting" && serverStartingWaits <= SERVER_STARTING_FAST_RETRIES;
+      if (!awaitingApproval && !serverStartingFast) backoffFailures += 1;
       const delayMs = awaitingApproval
         ? APPROVAL_PENDING_RETRY_DELAY_MS
-        : firstLoss
-          ? Math.round(SESSION_LOSS_RETRY_DELAY_MS * (0.5 + (yield* Random.next) / 2))
-          : error.reason === "approval-pending"
-            ? Math.max(
-                APPROVAL_PENDING_RETRY_DELAY_MS,
-                retryDelayMs(backoffFailures - 1, yield* Random.next),
-              )
-            : retryDelayMs(
-                backoffFailures - 1,
-                yield* Random.next,
-                retryMaxDelayMs(yield* currentRoutes),
-              );
+        : serverStartingFast
+          ? serverStartingRetryDelayMs(error.retryAfterMs)
+          : firstLoss
+            ? Math.round(SESSION_LOSS_RETRY_DELAY_MS * (0.5 + (yield* Random.next) / 2))
+            : error.reason === "approval-pending"
+              ? Math.max(
+                  APPROVAL_PENDING_RETRY_DELAY_MS,
+                  retryDelayMs(backoffFailures - 1, yield* Random.next),
+                )
+              : error.reason === "server-starting"
+                ? Math.max(
+                    serverStartingRetryDelayMs(error.retryAfterMs),
+                    retryDelayMs(
+                      backoffFailures - 1,
+                      yield* Random.next,
+                      retryMaxDelayMs(yield* currentRoutes),
+                    ),
+                  )
+                : retryDelayMs(
+                    backoffFailures - 1,
+                    yield* Random.next,
+                    retryMaxDelayMs(yield* currentRoutes),
+                  );
       pendingRetry = Option.map(attemptSpan, (previousAttempt) => ({
         previousAttempt,
         failureCount,

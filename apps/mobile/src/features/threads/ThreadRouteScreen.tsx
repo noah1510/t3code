@@ -1435,9 +1435,13 @@ function ThreadRouteContent(
   );
   const connectionStatusLabel = connectionRetryLabel(
     {
-      connectionError: retryConnectionError,
+      connectionError:
+        routeEnvironmentRuntime?.connectionServerStarting === true
+          ? routeConnectionError
+          : retryConnectionError,
       connectionState: routeConnectionState,
       connectionAwaitingApproval: routeEnvironmentRuntime?.connectionAwaitingApproval === true,
+      connectionServerStarting: routeEnvironmentRuntime?.connectionServerStarting === true,
     },
     m,
   );
@@ -1544,6 +1548,7 @@ function ThreadRouteContent(
           routeConnectionState,
           routeEnvironmentRuntime?.connectionAwaitingApproval === true,
           m,
+          routeEnvironmentRuntime?.connectionServerStarting === true,
         )}
         connectionError={routeConnectionError}
         environmentLabel={selectedEnvironmentConnection?.environmentLabel ?? null}

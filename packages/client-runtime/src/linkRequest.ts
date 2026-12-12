@@ -360,7 +360,7 @@ const automaticPairing = (input: LinkPairingInput): LinkPairing => {
       kind: "unavailable",
       reason: connection.awaitingApproval
         ? "approval"
-        : connection.phase === "connecting"
+        : connection.phase === "connecting" || connection.serverStarting
           ? "connecting"
           : connection.phase === "error" || connection.phase === "unsupported"
             ? "failed"

@@ -113,6 +113,9 @@ export function savedBackendStatus(
       if (connection.awaitingApproval) {
         return { text: error ?? resolve(msg("Waiting for approval")), tone: "muted" };
       }
+      if (connection.serverStarting) {
+        return { text: error ?? resolve(msg("Starting T3 Code…")), tone: "muted" };
+      }
       return {
         text: error ? resolve(msg`Reconnecting: ${{ error }}`) : resolve(msg("Reconnecting")),
         tone: "error",

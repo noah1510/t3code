@@ -110,6 +110,15 @@ function headline(
       return resolve(msg("This device is still loading its T3 Connect sign-in"));
     case "approval_pending":
       return resolve(msg`${{ host }} is waiting for someone to approve this device`);
+    case "server_starting": {
+      const migration =
+        failure?._tag === "ConnectionTransientError" ? failure.migrationProgress : undefined;
+      return migration !== undefined
+        ? resolve(
+            msg`T3 Code on ${{ host }} is upgrading its database (${{ current: String(migration.current) }} of ${{ total: String(migration.total) }})`,
+          )
+        : resolve(msg`T3 Code on ${{ host }} is starting up`);
+    }
     case "outdated":
       return resolve(msg`${{ host }} runs an older T3 Code`);
     case "clock_skew":
@@ -209,6 +218,8 @@ function steps(
         ),
       ];
     }
+    case "server_starting":
+      return [resolve(msg("Wait a moment. T3 Code connects automatically once startup finishes."))];
     case "outdated":
       return [resolve(msg`Update T3 Code on ${{ host }}.`)];
     case "clock_skew":
@@ -372,6 +383,7 @@ function helpSection(
       return "the-hosts-tunnel-is-offline";
     case "origin_unreachable":
     case "invalid_response":
+    case "server_starting":
       return "the-tunnel-works-but-t3-code-does-not-answer";
     case "dns":
     case "tls":

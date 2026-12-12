@@ -1,4 +1,8 @@
-import { EnvironmentId, type ExecutionEnvironmentDescriptor } from "@t3tools/contracts";
+import {
+  DatabaseMigrationProgress,
+  EnvironmentId,
+  type ExecutionEnvironmentDescriptor,
+} from "@t3tools/contracts";
 import { RelayEnvironmentEndpointFailure } from "@t3tools/contracts/relay";
 import * as Schema from "effect/Schema";
 
@@ -67,6 +71,7 @@ export const ConnectionTransientReason = Schema.Literals([
   "remote-unavailable",
   "session-pending",
   "approval-pending",
+  "server-starting",
 ]);
 export type ConnectionTransientReason = typeof ConnectionTransientReason.Type;
 
@@ -95,6 +100,7 @@ export const ConnectionFailureCause = Schema.Literals([
   "tunnel_pending",
   "tunnel_not_enabled",
   "approval_pending",
+  "server_starting",
 ]);
 export type ConnectionFailureCause = typeof ConnectionFailureCause.Type;
 
@@ -119,6 +125,10 @@ export class ConnectionTransientError extends Schema.TaggedError<ConnectionTrans
     traceId: Schema.optionalKey(Schema.String),
     /** The code this device shows while the host decides whether to trust it. */
     verificationCode: Schema.optionalKey(Schema.String),
+    /** Database migration progress reported by a starting server (HTTP 503). */
+    migrationProgress: Schema.optionalKey(DatabaseMigrationProgress),
+    /** Retry delay suggested by the server (e.g. HTTP `Retry-After`) in milliseconds. */
+    retryAfterMs: Schema.optionalKey(Schema.Number),
     ...ConnectionFailureFields,
   },
 ) {

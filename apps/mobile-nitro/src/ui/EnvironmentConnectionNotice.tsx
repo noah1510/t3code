@@ -19,9 +19,11 @@ function noticeTitle(
   phase: EnvironmentConnectionPhase,
   environment: string,
   awaitingApproval: boolean,
+  serverStarting: boolean,
   resolve: MessageResolver,
 ): string {
   if (awaitingApproval) return resolve(msg`Waiting for ${{ environment }} to approve this device`);
+  if (serverStarting) return resolve(msg`Starting ${{ environment }}...`);
   switch (phase) {
     case "offline":
       return resolve(msg("You are offline"));
@@ -67,9 +69,10 @@ function noticeDetail(
   resource: ConnectionNoticeResource,
   error: string | null,
   awaitingApproval: boolean,
+  serverStarting: boolean,
   resolve: MessageResolver,
 ): string {
-  if (error !== null && awaitingApproval) return error;
+  if (error !== null && (awaitingApproval || serverStarting)) return error;
   if (error !== null) {
     return phase === "reconnecting"
       ? resolve(msg`The app will keep retrying automatically. ${{ error }}`)
@@ -107,6 +110,7 @@ export function EnvironmentConnectionNotice(props: {
   const insets = useSafeArea("left", "right");
   const { connection } = props;
   const awaitingApproval = connection.awaitingApproval === true;
+  const serverStarting = connection.serverStarting === true;
   const retrying = connection.phase === "connecting" || connection.phase === "reconnecting";
   const traceId = connection.traceId;
   return (
@@ -132,7 +136,13 @@ export function EnvironmentConnectionNotice(props: {
           color={theme.iconMuted}
         />
         <Text fontSize={18} fontWeight="bold" color={theme.foreground} numberOfLines={0}>
-          {noticeTitle(connection.phase, props.environmentLabel, awaitingApproval, m)}
+          {noticeTitle(
+            connection.phase,
+            props.environmentLabel,
+            awaitingApproval,
+            serverStarting,
+            m,
+          )}
         </Text>
         <Text fontSize={14} lineHeight={20} color={theme.secondary} numberOfLines={0}>
           {noticeDetail(
@@ -140,6 +150,7 @@ export function EnvironmentConnectionNotice(props: {
             props.resource,
             connectionErrorText(connection, m),
             awaitingApproval,
+            serverStarting,
             m,
           )}
         </Text>

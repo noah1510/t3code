@@ -521,6 +521,90 @@ describe("EnvironmentSupervisor", () => {
     }).pipe(Effect.provide(TestClock.layer())),
   );
 
+  it.effect(
+    "polls server-starting on a short fixed cadence honoring Retry-After without climbing backoff, then falls back after the fast-retry limit",
+    () =>
+      Effect.gen(function* () {
+        const starting = (retryAfterMs?: number) =>
+          new ConnectionTransientError({
+            reason: "server-starting",
+            detail: "Starting T3 Code…",
+            ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
+          });
+
+        yield* Effect.scoped(
+          Effect.gen(function* () {
+            const harness = yield* makeHarness({
+              prepare: (attempt) =>
+                Effect.fail(
+                  attempt <= 3
+                    ? starting(1_000)
+                    : attempt <= 5
+                      ? starting(2_000)
+                      : transient("ECONNREFUSED"),
+                ),
+            });
+            const supervisor = yield* EnvironmentSupervisor.make(TARGET_ENTRY, {
+              initiallyDesired: true,
+            }).pipe(Effect.provide(harness.dependencies));
+
+            for (const [attempt, expectedDelay] of [
+              [1, 1_000],
+              [2, 1_000],
+              [3, 1_000],
+              [4, 2_000],
+              [5, 2_000],
+            ] as const) {
+              const waiting = yield* awaitState(
+                supervisor.state,
+                (state) => state.phase === "backoff" && state.attempt === attempt,
+              );
+              expect((waiting.retryAt ?? 0) - (yield* Clock.currentTimeMillis)).toBe(expectedDelay);
+              yield* TestClock.adjust(expectedDelay);
+            }
+            const failed = yield* awaitState(
+              supervisor.state,
+              (state) => state.phase === "backoff" && state.attempt === 6,
+            );
+            expect((failed.retryAt ?? 0) - (yield* Clock.currentTimeMillis)).toBeLessThanOrEqual(
+              2_000,
+            );
+          }),
+        );
+
+        yield* Effect.scoped(
+          Effect.gen(function* () {
+            const harness = yield* makeHarness({
+              prepare: () => Effect.fail(starting(1_000)),
+            });
+            const supervisor = yield* EnvironmentSupervisor.make(TARGET_ENTRY, {
+              initiallyDesired: true,
+            }).pipe(Effect.provide(harness.dependencies));
+
+            for (let attempt = 1; attempt <= 180; attempt++) {
+              const waiting = yield* awaitState(
+                supervisor.state,
+                (state) => state.phase === "backoff" && state.attempt === attempt,
+              );
+              expect((waiting.retryAt ?? 0) - (yield* Clock.currentTimeMillis)).toBe(1_000);
+              yield* TestClock.adjust(1_000);
+            }
+            const delaysAfterLimit: number[] = [];
+            for (let attempt = 181; attempt <= 184; attempt++) {
+              const waiting = yield* awaitState(
+                supervisor.state,
+                (state) => state.phase === "backoff" && state.attempt === attempt,
+              );
+              const delay = (waiting.retryAt ?? 0) - (yield* Clock.currentTimeMillis);
+              delaysAfterLimit.push(delay);
+              yield* TestClock.adjust(delay);
+            }
+            expect(delaysAfterLimit).toEqual([2_000, 4_000, 8_000, 16_000]);
+          }),
+        );
+      }).pipe(Effect.provide(TestClock.layer())),
+  );
+
   it.effect("caps retry backoff at 3 seconds only for loopback-only entries", () =>
     Effect.gen(function* () {
       const loopbackTarget = new BearerConnectionTarget({

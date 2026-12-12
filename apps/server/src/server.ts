@@ -41,6 +41,7 @@ import * as ServerConfig from "./config.ts";
 import packageJson from "../package.json" with { type: "json" };
 import { withRootRequestSpans, withUntracedRequests } from "./http.ts";
 import * as ServerHttp from "./http.ts";
+import { claimOrCloseEarlyHttpServer, closeUnclaimedEarlyHttpServer } from "./earlyHttpServer.ts";
 import {
   exemptLongUploadsFromRequestTimeout,
   guardHttpResponseWriteErrors,
@@ -413,11 +414,39 @@ const layerHttpServer = Layer.unwrap(
       host: config.host,
       tailscaleServeEnabled: config.tailscaleServeEnabled,
       privateNetworkOnly: config.privateNetworkOnly,
-    });
-    yield* ManagedLimits.closeTailscaleServeTo(policy, { host: bindHost, port: config.port });
+    }).pipe(Effect.onError(() => Effect.promise(() => closeUnclaimedEarlyHttpServer())));
+    if (!ManagedLimits.allowsRemoteClients(policy)) {
+      yield* Effect.promise(() => closeUnclaimedEarlyHttpServer());
+    }
+    yield* ManagedLimits.closeTailscaleServeTo(policy, { host: bindHost, port: config.port }).pipe(
+      Effect.onError(() => Effect.promise(() => closeUnclaimedEarlyHttpServer())),
+    );
+    const earlyServer = yield* Effect.promise(() =>
+      claimOrCloseEarlyHttpServer({
+        host: bindHost,
+        port: config.port,
+        privateNetworkOnly: config.privateNetworkOnly === true,
+      }),
+    );
+    let earlyServerAdopted = false;
+    if (earlyServer !== undefined) {
+      yield* Effect.addFinalizer(() =>
+        earlyServerAdopted ? Effect.void : Effect.promise(() => earlyServer.close()),
+      );
+    }
     const runSync = Effect.runSyncWith(yield* Effect.context<never>());
     return NodeHttpServer.layer(
       () => {
+        if (earlyServer !== undefined) {
+          earlyServerAdopted = true;
+          earlyServer.setMigrationProgress(() => Ref.getUnsafe(migrationProgress.current));
+          if (config.privateNetworkOnly) {
+            runSync(closeNonPrivateNetworkConnections(earlyServer.server));
+          }
+          earlyServer.detachEarlyPrivateNetworkGuard();
+          earlyServer.prepareForNodeHttpServer();
+          return earlyServer.server;
+        }
         const server = rejectRequestsUntilServing(
           exemptLongUploadsFromRequestTimeout(
             keepIdleConnections(guardHttpResponseWriteErrors(NodeHttp.createServer())),

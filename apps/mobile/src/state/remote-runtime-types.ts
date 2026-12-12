@@ -9,6 +9,8 @@ export interface EnvironmentRuntimeState {
   readonly connectionErrorTraceId: string | null;
   /** Reconnecting only because the host has not approved this device yet. */
   readonly connectionAwaitingApproval?: true;
+  /** Reconnecting because the host answered HTTP 503 that it is still starting up. */
+  readonly connectionServerStarting?: true;
   readonly serverConfig: ServerConfig | null;
 }
 

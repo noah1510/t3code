@@ -460,7 +460,8 @@ export function CloudEnvironmentConnectRows({
                 savedConnection?.tone === "error" ||
                   (savedConnection?.tone === "connecting" &&
                     savedEnvironment?.connection.error &&
-                    !savedEnvironment.connection.awaitingApproval) ||
+                    !savedEnvironment.connection.awaitingApproval &&
+                    !savedEnvironment.connection.serverStarting) ||
                   (savedConnection === null && availability === "error")
                   ? "text-destructive"
                   : "text-muted-foreground",
