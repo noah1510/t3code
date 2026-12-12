@@ -136,7 +136,11 @@ export function useLocalTermuxSession(options?: {
 
   const startLocalT3Server = useCallback(async () => {
     const currentStatus = refreshStatus();
-    if (!currentStatus.supported || !currentStatus.installed || !currentStatus.hasRunCommandPermission) {
+    if (
+      !currentStatus.supported ||
+      !currentStatus.installed ||
+      !currentStatus.hasRunCommandPermission
+    ) {
       setServerLaunchNotice(
         m(msg("Termux and RUN_COMMAND permission are required before starting the local server.")),
       );
@@ -157,14 +161,10 @@ export function useLocalTermuxSession(options?: {
           setServerLaunchNotice(
             outcome.startedServer
               ? m(
-                  msg("Started local T3 Code server in Termux and added {origin} automatically.", {
-                    origin: outcome.origin,
-                  }),
+                  msg`Started local T3 Code server in Termux and added ${{ origin: outcome.origin }} automatically.`,
                 )
               : m(
-                  msg("Paired running local T3 Code server at {origin} automatically.", {
-                    origin: outcome.origin,
-                  }),
+                  msg`Paired running local T3 Code server at ${{ origin: outcome.origin }} automatically.`,
                 ),
           );
           break;
@@ -172,14 +172,10 @@ export function useLocalTermuxSession(options?: {
           setServerLaunchNotice(
             outcome.startedServer
               ? m(
-                  msg("Started local T3 Code server in Termux and reconnected {origin}.", {
-                    origin: outcome.origin,
-                  }),
+                  msg`Started local T3 Code server in Termux and reconnected ${{ origin: outcome.origin }}.`,
                 )
               : m(
-                  msg("Local T3 Code server ({origin}) is already running and connected.", {
-                    origin: outcome.origin,
-                  }),
+                  msg`Local T3 Code server (${{ origin: outcome.origin }}) is already running and connected.`,
                 ),
           );
           break;
@@ -188,12 +184,16 @@ export function useLocalTermuxSession(options?: {
           break;
         case "unavailable":
           setServerLaunchNotice(
-            m(msg("Termux and RUN_COMMAND permission are required before starting the local server.")),
+            m(
+              msg(
+                "Termux and RUN_COMMAND permission are required before starting the local server.",
+              ),
+            ),
           );
           break;
         case "not_running":
           setServerLaunchNotice(
-            m(msg("Local T3 Code server is not running on {origin}.", { origin: outcome.origin })),
+            m(msg`Local T3 Code server is not running on ${{ origin: outcome.origin }}.`),
           );
           break;
       }
@@ -352,10 +352,7 @@ export function useLocalTermuxSession(options?: {
           case "ready":
             setShellPid(message.pid);
             setPhase("connected");
-            if (
-              message.cols !== gridRef.current.cols ||
-              message.rows !== gridRef.current.rows
-            ) {
+            if (message.cols !== gridRef.current.cols || message.rows !== gridRef.current.rows) {
               try {
                 socket.send(encodeTermuxResizeMessage(gridRef.current.cols, gridRef.current.rows));
               } catch {

@@ -174,10 +174,13 @@ export async function probeLocalT3ServerDescriptor(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`${buildLocalT3ServerOrigin(port)}${WELL_KNOWN_ENVIRONMENT_PATH}`, {
-      method: "GET",
-      signal: controller.signal,
-    });
+    const response = await fetch(
+      `${buildLocalT3ServerOrigin(port)}${WELL_KNOWN_ENVIRONMENT_PATH}`,
+      {
+        method: "GET",
+        signal: controller.signal,
+      },
+    );
     if (!response.ok) return null;
     const parsed: unknown = await response.json();
     if (typeof parsed !== "object" || parsed === null) return null;
@@ -187,7 +190,8 @@ export async function probeLocalT3ServerDescriptor(
     }
     return {
       environmentId: record.environmentId as EnvironmentId,
-      label: typeof record.label === "string" && record.label.length > 0 ? record.label : "localhost",
+      label:
+        typeof record.label === "string" && record.label.length > 0 ? record.label : "localhost",
       serverVersion: typeof record.serverVersion === "string" ? record.serverVersion : "",
     };
   } catch {
@@ -310,10 +314,7 @@ async function runEnsureAndPairLocalTermuxServer(options: {
         status: "failed",
         origin,
         error: m(
-          msg(
-            "Local T3 Code server did not respond on {origin}. Verify t3 is installed in Termux and allow-external-apps = true is enabled.",
-            { origin },
-          ),
+          msg`Local T3 Code server did not respond on ${{ origin }}. Verify t3 is installed in Termux and allow-external-apps = true is enabled.`,
         ),
       };
     }
@@ -366,9 +367,7 @@ async function runEnsureAndPairLocalTermuxServer(options: {
     return {
       status: "failed",
       origin,
-      error:
-        detail ||
-        m(msg("Termux did not return a pairing link for {origin}.", { origin })),
+      error: detail || m(msg`Termux did not return a pairing link for ${{ origin }}.`),
     };
   }
 
@@ -377,7 +376,7 @@ async function runEnsureAndPairLocalTermuxServer(options: {
     return {
       status: "failed",
       origin,
-      error: outcome.error ?? m(msg("Failed to add localhost ({origin}) to T3 Code.", { origin })),
+      error: outcome.error ?? m(msg`Failed to add localhost (${{ origin }}) to T3 Code.`),
     };
   }
 

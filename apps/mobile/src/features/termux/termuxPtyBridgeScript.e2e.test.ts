@@ -90,11 +90,7 @@ describe("TERMUX_PTY_BRIDGE_PYTHON_SCRIPT (live loopback PTY integration)", () =
           if (parsed.type === "ready") {
             readyMsg = parsed;
             ws.send(encodeTermuxResizeMessage(104, 36));
-            ws.send(
-              encodeTermuxInputMessage(
-                "stty size && echo T3_TERMUX_PTY_OK && exit 0\r",
-              ),
-            );
+            ws.send(encodeTermuxInputMessage("stty size && echo T3_TERMUX_PTY_OK && exit 0\r"));
           } else if (parsed.type === "output") {
             output += parsed.data;
           } else if (parsed.type === "exit") {
@@ -111,7 +107,9 @@ describe("TERMUX_PTY_BRIDGE_PYTHON_SCRIPT (live loopback PTY integration)", () =
       expect(exitMsg).toEqual({ type: "exit", code: 0 });
       ws.close();
 
-      const shutdownRes = await fetch(buildTermuxBridgeShutdownUrl(port, token), { method: "POST" });
+      const shutdownRes = await fetch(buildTermuxBridgeShutdownUrl(port, token), {
+        method: "POST",
+      });
       expect(shutdownRes.status).toBe(200);
 
       const code = await new Promise<number | null>((resolve) => {

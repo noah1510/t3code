@@ -638,7 +638,7 @@ export function buildTermuxT3ServerStopCommand(options?: {
     "stop_pid_file() {",
     '  local file="$1"',
     '  if [ ! -f "$file" ]; then return 0; fi',
-    '  local pid',
+    "  local pid",
     '  pid="$(cat "$file" 2>/dev/null || true)"',
     '  rm -f "$file"',
     '  if [[ ! "$pid" =~ ^[0-9]+$ ]]; then return 0; fi',
