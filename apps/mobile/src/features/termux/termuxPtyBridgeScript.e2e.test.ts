@@ -1,5 +1,5 @@
-import { spawn } from "node:child_process";
-import * as net from "node:net";
+import * as NodeChildProcess from "node:child_process";
+import * as NodeNet from "node:net";
 import { describe, expect, it } from "vite-plus/test";
 
 import { TERMUX_PTY_BRIDGE_PYTHON_SCRIPT } from "./termuxPtyBridgeScript";
@@ -15,7 +15,7 @@ import {
 
 function getFreePort(): Promise<number> {
   return new Promise((resolve, reject) => {
-    const server = net.createServer();
+    const server = NodeNet.createServer();
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
       if (address && typeof address === "object") {
@@ -30,19 +30,26 @@ function getFreePort(): Promise<number> {
 }
 
 async function waitForHealth(port: number, token: string): Promise<{ ok: boolean; pid: number }> {
-  const deadline = Date.now() + 5000;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(buildTermuxBridgeHealthUrl(port, token));
-      if (response.ok) {
-        return (await response.json()) as { ok: boolean; pid: number };
-      }
-    } catch {
-      // Bridge is still starting.
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50));
+  let health: { ok: boolean; pid: number } | null = null;
+  await expect
+    .poll(
+      async () => {
+        try {
+          const response = await fetch(buildTermuxBridgeHealthUrl(port, token));
+          if (!response.ok) return false;
+          health = (await response.json()) as { ok: boolean; pid: number };
+          return health.ok;
+        } catch {
+          return false;
+        }
+      },
+      { timeout: 5000, interval: 50 },
+    )
+    .toBe(true);
+  if (health === null) {
+    throw new Error("Python Termux PTY bridge health endpoint did not return a payload.");
   }
-  throw new Error("Timed out waiting for Python Termux PTY bridge health endpoint.");
+  return health;
 }
 
 describe("TERMUX_PTY_BRIDGE_PYTHON_SCRIPT (live loopback PTY integration)", () => {
@@ -50,7 +57,7 @@ describe("TERMUX_PTY_BRIDGE_PYTHON_SCRIPT (live loopback PTY integration)", () =
     const port = await getFreePort();
     const token = "test-secret-token-1234";
     const bashPath = process.env.PREFIX ? `${process.env.PREFIX}/bin/bash` : "/bin/bash";
-    const child = spawn(
+    const child = NodeChildProcess.spawn(
       "python3",
       ["-u", "-c", TERMUX_PTY_BRIDGE_PYTHON_SCRIPT, String(port), token, "", "30"],
       {
@@ -75,13 +82,14 @@ describe("TERMUX_PTY_BRIDGE_PYTHON_SCRIPT (live loopback PTY integration)", () =
       let exitMsg: Extract<TermuxServerMessage, { type: "exit" }> | null = null;
 
       await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => {
-          reject(new Error(`Timed out waiting for PTY bridge output. Captured:\n${output}`));
-        }, 8000);
-
         ws.addEventListener("error", () => {
-          clearTimeout(timer);
           reject(new Error("WebSocket error while talking to Termux PTY bridge."));
+        });
+
+        ws.addEventListener("close", () => {
+          if (exitMsg === null) {
+            reject(new Error(`WebSocket closed before PTY exit. Captured:\n${output}`));
+          }
         });
 
         ws.addEventListener("message", (event) => {
@@ -95,7 +103,6 @@ describe("TERMUX_PTY_BRIDGE_PYTHON_SCRIPT (live loopback PTY integration)", () =
             output += parsed.data;
           } else if (parsed.type === "exit") {
             exitMsg = parsed;
-            clearTimeout(timer);
             resolve();
           }
         });

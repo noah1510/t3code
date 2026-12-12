@@ -33,9 +33,9 @@ export function TermuxLocalhostCoordinator() {
 
     let cancelled = false;
 
-    const ensureLocalServer = () => {
+    const ensureLocalServer = (enabled: boolean) => {
       if (cancelled) return;
-      if (!getTermuxAutoManageServerSnapshot()) {
+      if (!enabled) {
         disarmTermuxServerLifecycle();
         return;
       }
@@ -50,13 +50,13 @@ export function TermuxLocalhostCoordinator() {
       });
     };
 
-    void hydrateTermuxAutoManageServer().then(() => {
-      ensureLocalServer();
+    void hydrateTermuxAutoManageServer().then((hydratedEnabled) => {
+      ensureLocalServer(hydratedEnabled && autoManageEnabled);
     });
 
     const subscription = AppState.addEventListener("change", (nextState) => {
       if (nextState === "active") {
-        ensureLocalServer();
+        ensureLocalServer(autoManageEnabled && getTermuxAutoManageServerSnapshot());
       }
     });
     return () => {

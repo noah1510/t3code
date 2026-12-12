@@ -71,6 +71,7 @@ const TERMUX_TOOLBAR_ACTIONS: ReadonlyArray<TermuxToolbarAction> = [
   { key: "pipe", kind: "write", label: "|", data: "|" },
   { key: "tilde", kind: "write", label: "~", data: "~" },
   { key: "slash", kind: "write", label: "/", data: "/" },
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- Terminal accessory keycap label alongside Esc/Tab/Ctrl/Alt.
   { key: "clear", kind: "clear", label: "Clear" },
 ];
 

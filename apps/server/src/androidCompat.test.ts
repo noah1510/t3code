@@ -1,3 +1,4 @@
+// oxlint-disable effecttsgo/node-builtin-import -- Directly exercises patched node:fs link/linkSync/promises.link syscalls.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
