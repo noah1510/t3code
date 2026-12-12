@@ -1,8 +1,9 @@
-name: Build Android Prototype APK
+name: Build Android Dev APK
 
 on:
   push:
     branches:
+      - feat/android-native
       - feat/android-termux-shell-prototype
   workflow_dispatch:
     inputs:
@@ -61,7 +62,6 @@ jobs:
         working-directory: apps/mobile
         run: |
           vp test run src/features/termux/termuxShellProtocol.test.ts src/features/termux/termuxLocalServer.test.ts src/features/termux/termuxPtyBridgeScript.e2e.test.ts
-          vp run typecheck
 
       - name: Prebuild Android project
         working-directory: apps/mobile
@@ -72,15 +72,15 @@ jobs:
         run: |
           if [ "$BUILD_MODE" = "dev-client" ]; then
             ./gradlew app:assembleDebug --no-daemon -PreactNativeArchitectures="$ABI"
-            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/t3code-dev-termux-prototype-${ABI}-dev-client.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/t3code-dev-android-native-${ABI}-dev-client.apk"
           else
             ./gradlew app:assembleRelease --no-daemon -PreactNativeArchitectures="$ABI"
-            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/t3code-dev-termux-prototype-${ABI}-standalone.apk"
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/t3code-dev-android-native-${ABI}-standalone.apk"
           fi
 
-      - name: Upload prototype APK
+      - name: Upload dev APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: t3code-dev-termux-prototype-${{ env.ABI }}-${{ env.BUILD_MODE }}
-          path: ${{ runner.temp }}/t3code-dev-termux-prototype-*.apk
+          name: t3code-dev-android-native-${{ env.ABI }}-${{ env.BUILD_MODE }}
+          path: ${{ runner.temp }}/t3code-dev-android-native-*.apk
           retention-days: 14
