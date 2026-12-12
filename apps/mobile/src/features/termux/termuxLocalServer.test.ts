@@ -38,7 +38,9 @@ import {
   TERMUX_MANAGED_SERVER_PID_FILE,
 } from "./termuxPtyBridgeScript";
 
-function makeSavedConnection(overrides: Partial<SavedRemoteConnection> = {}): SavedRemoteConnection {
+function makeSavedConnection(
+  overrides: Partial<SavedRemoteConnection> = {},
+): SavedRemoteConnection {
   return {
     environmentId: "env-1" as EnvironmentId,
     environmentLabel: "localhost",
@@ -69,7 +71,9 @@ describe("termuxLocalServer", () => {
       wsBaseUrl: "wss://my-mac.ts.net",
     });
 
-    expect(hasSavedLocalhostConnection({ [local.environmentId]: local }, { port: 3773 })).toBe(true);
+    expect(hasSavedLocalhostConnection({ [local.environmentId]: local }, { port: 3773 })).toBe(
+      true,
+    );
     expect(hasSavedLocalhostConnection({ [remote.environmentId]: remote }, { port: 3773 })).toBe(
       false,
     );

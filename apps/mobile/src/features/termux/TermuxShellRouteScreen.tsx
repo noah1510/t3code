@@ -79,13 +79,8 @@ export function TermuxShellRouteScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const contentTopInset = useContentTopInset();
-  const {
-    appearance,
-    themeAppearance,
-    themeId,
-    setTerminalFontSize,
-    themeVariables,
-  } = useAppearancePreferences();
+  const { appearance, themeAppearance, themeId, setTerminalFontSize, themeVariables } =
+    useAppearancePreferences();
 
   const session = useLocalTermuxSession();
   const surfaceRef = useRef<TerminalSurfaceHandle>(null);
@@ -110,21 +105,19 @@ export function TermuxShellRouteScreen() {
   const subtitle = (() => {
     switch (session.phase) {
       case "connected":
-        return gt("Connected · 127.0.0.1:{port}", { port: session.port });
+        return gt`Connected · 127.0.0.1:${{ port: session.port }}`;
       case "starting":
-        return gt("Starting Termux bridge…");
+        return gt`Starting Termux bridge…`;
       case "exited":
         return session.exitCode !== null
-          ? gt("Shell exited ({code})", { code: session.exitCode })
-          : gt("Shell disconnected");
+          ? gt`Shell exited (${{ code: session.exitCode }})`
+          : gt`Shell disconnected`;
       case "error":
-        return gt("Connection issue");
+        return gt`Connection issue`;
       case "idle":
         return session.status.installed && session.status.hasRunCommandPermission
-          ? gt("Ready · Termux {version}", {
-              version: session.status.termuxVersionName || "installed",
-            })
-          : gt("Setup required");
+          ? gt`Ready · Termux ${{ version: session.status.termuxVersionName || "installed" }}`
+          : gt`Setup required`;
     }
   })();
 
@@ -175,8 +168,8 @@ export function TermuxShellRouteScreen() {
   const handleCopySetupCommand = async () => {
     await Clipboard.setStringAsync(TERMUX_EXTERNAL_APPS_SETUP_COMMAND);
     Dialog.alert(
-      gt("Copied setup command"),
-      gt("Paste this once inside Termux to enable external app commands."),
+      gt`Copied setup command`,
+      gt`Paste this once inside Termux to enable external app commands.`,
     );
   };
 
@@ -191,18 +184,18 @@ export function TermuxShellRouteScreen() {
   return (
     <>
       <AppBar
-        title={gt("Termux Shell")}
+        title={gt`Termux Shell`}
         subtitle={subtitle}
         onBack={handleBack}
         menus={[
           {
-            title: gt("Termux options"),
+            title: gt`Termux options`,
             icon: "terminal",
             status: subtitle,
             items: [
               {
                 id: "termux-reconnect",
-                title: isRunning ? gt("New shell session") : gt("Connect shell"),
+                title: isRunning ? gt`New shell session` : gt`Connect shell`,
                 icon: "arrow.clockwise",
                 onPress: () => {
                   setShowSetup(false);
@@ -211,7 +204,7 @@ export function TermuxShellRouteScreen() {
               },
               {
                 id: "termux-restart-bridge",
-                title: gt("Restart Termux bridge"),
+                title: gt`Restart Termux bridge`,
                 icon: "bolt.circle",
                 onPress: () => {
                   setShowSetup(false);
@@ -221,10 +214,10 @@ export function TermuxShellRouteScreen() {
               {
                 id: "termux-start-server",
                 title: session.isLocalhostConnected
-                  ? gt("Start / reconnect localhost server")
+                  ? gt`Start / reconnect localhost server`
                   : session.isConnectingLocalServer
-                    ? gt("Connecting local T3 server…")
-                    : gt("Start & add localhost server"),
+                    ? gt`Connecting local T3 server…`
+                    : gt`Start & add localhost server`,
                 icon: "desktopcomputer",
                 disabled: session.isConnectingLocalServer,
                 onPress: () => {
@@ -233,44 +226,45 @@ export function TermuxShellRouteScreen() {
               },
               {
                 id: "termux-stop-server",
-                title: gt("Stop local T3 server"),
+                title: gt`Stop local T3 server`,
                 icon: "stop.fill",
-                disabled: session.isConnectingLocalServer || !session.status.hasRunCommandPermission,
+                disabled:
+                  session.isConnectingLocalServer || !session.status.hasRunCommandPermission,
                 onPress: () => {
                   void session.stopLocalT3Server();
                 },
               },
               {
                 id: "termux-toggle-setup",
-                title: showSetup ? gt("Show terminal") : gt("Setup & status"),
+                title: showSetup ? gt`Show terminal` : gt`Setup & status`,
                 icon: "gearshape",
                 onPress: () => setShowSetup((prev) => !prev),
               },
               {
                 id: "termux-text-size",
-                title: gt("Text size"),
+                title: gt`Text size`,
                 icon: "textformat.size",
                 inline: true,
                 items: [
                   {
                     id: "font-decrease",
-                    title: gt("A- {size} pt", {
+                    title: gt`A- ${{
                       size: Math.max(
                         MIN_TERMINAL_FONT_SIZE,
                         fontSize - TERMINAL_FONT_SIZE_STEP,
                       ).toFixed(1),
-                    }),
+                    }} pt`,
                     disabled: fontSize <= MIN_TERMINAL_FONT_SIZE,
                     onPress: handleDecreaseFontSize,
                   },
                   {
                     id: "font-increase",
-                    title: gt("A+ {size} pt", {
+                    title: gt`A+ ${{
                       size: Math.min(
                         MAX_TERMINAL_FONT_SIZE,
                         fontSize + TERMINAL_FONT_SIZE_STEP,
                       ).toFixed(1),
-                    }),
+                    }} pt`,
                     disabled: fontSize >= MAX_TERMINAL_FONT_SIZE,
                     onPress: handleIncreaseFontSize,
                   },
@@ -278,7 +272,7 @@ export function TermuxShellRouteScreen() {
               },
               {
                 id: "termux-open-app",
-                title: gt("Open Termux app"),
+                title: gt`Open Termux app`,
                 icon: "arrow.up.right",
                 disabled: !session.status.installed,
                 onPress: () => {
@@ -339,14 +333,14 @@ export function TermuxShellRouteScreen() {
             {!isKeyboardVisible ? (
               <View className="min-h-14 flex-row items-center gap-2 bg-card-alt px-3">
                 <Button
-                  label={gt("Setup")}
+                  label={gt`Setup`}
                   size="compact"
                   tone="text"
                   onPress={() => setShowSetup(true)}
                 />
                 {session.phase === "exited" ? (
                   <Button
-                    label={gt("Restart shell")}
+                    label={gt`Restart shell`}
                     size="compact"
                     tone="primary"
                     onPress={() => void session.connect()}
@@ -354,7 +348,7 @@ export function TermuxShellRouteScreen() {
                 ) : null}
                 <View className="flex-1" />
                 <IconButton
-                  accessibilityLabel={gt("Show keyboard")}
+                  accessibilityLabel={gt`Show keyboard`}
                   disabled={!isRunning}
                   icon="keyboard"
                   onPress={() => {
@@ -389,9 +383,7 @@ export function TermuxShellRouteScreen() {
                       {TERMUX_TOOLBAR_ACTIONS.map((action) => (
                         <ComposerToolbarButton
                           key={action.key}
-                          active={
-                            action.kind === "modifier" && pendingModifier === action.modifier
-                          }
+                          active={action.kind === "modifier" && pendingModifier === action.modifier}
                           label={action.label}
                           maxWidth={120}
                           minWidth={action.label.length > 1 ? 52 : 42}
@@ -402,13 +394,13 @@ export function TermuxShellRouteScreen() {
                       ))}
                     </ComposerToolbarScroller>
                     <ComposerToolbarButton
-                      accessibilityLabel={gt("Paste", { $context: "verb" })}
+                      accessibilityLabel={gt({ context: "verb" })`Paste`}
                       icon={{ ios: "doc.on.clipboard", android: "content_paste" }}
                       onPress={() => void handlePaste()}
                       showChevron={false}
                     />
                     <ComposerToolbarButton
-                      accessibilityLabel={gt("Dismiss keyboard")}
+                      accessibilityLabel={gt`Dismiss keyboard`}
                       icon={{ ios: "keyboard.chevron.compact.down", android: "keyboard_hide" }}
                       onPress={() => KeyboardController.dismiss()}
                       showChevron={false}
@@ -452,17 +444,13 @@ export function TermuxShellRouteScreen() {
               <View className="mt-2 flex-row flex-wrap gap-2">
                 {!session.status.hasRunCommandPermission && session.status.installed ? (
                   <Button
-                    label={gt("Grant Termux permission")}
+                    label={gt`Grant Termux permission`}
                     tone="primary"
                     onPress={() => void session.requestPermission()}
                   />
                 ) : (
                   <Button
-                    label={
-                      session.phase === "starting"
-                        ? gt("Connecting…")
-                        : gt("Launch Termux Shell")
-                    }
+                    label={session.phase === "starting" ? gt`Connecting…` : gt`Launch Termux Shell`}
                     tone="primary"
                     loading={session.phase === "starting"}
                     disabled={!session.status.supported || !session.status.installed}
@@ -474,7 +462,7 @@ export function TermuxShellRouteScreen() {
                 )}
                 {session.terminal.version > 0 ? (
                   <Button
-                    label={gt("Back to terminal")}
+                    label={gt`Back to terminal`}
                     tone="secondary"
                     onPress={() => setShowSetup(false)}
                   />
@@ -482,28 +470,26 @@ export function TermuxShellRouteScreen() {
               </View>
             </View>
 
-            <SettingsSection title={gt("Prerequisites")}>
+            <SettingsSection title={gt`Prerequisites`}>
               <SettingsRow
                 icon="terminal"
-                label={gt("Native Termux bridge")}
+                label={gt`Native Termux bridge`}
                 value={
                   session.status.supported
-                    ? gt("Available in this Android build")
+                    ? gt`Available in this Android build`
                     : Platform.OS === "android"
-                      ? gt("Rebuild Android app to link t3-termux-bridge")
-                      : gt("Android only")
+                      ? gt`Rebuild Android app to link t3-termux-bridge`
+                      : gt`Android only`
                 }
                 onPress={session.refreshStatus}
               />
               <SettingsRow
                 icon="arrow.down.circle"
-                label={gt("Termux package (com.termux)")}
+                label={gt`Termux package (com.termux)`}
                 value={
                   session.status.installed
-                    ? gt("Installed ({version})", {
-                        version: session.status.termuxVersionName || "ok",
-                      })
-                    : gt("Not detected on this device")
+                    ? gt`Installed (${{ version: session.status.termuxVersionName || "ok" }})`
+                    : gt`Not detected on this device`
                 }
                 onPress={() => {
                   if (session.status.installed) {
@@ -515,11 +501,11 @@ export function TermuxShellRouteScreen() {
               />
               <SettingsRow
                 icon="exclamationmark.shield"
-                label={gt("RUN_COMMAND permission")}
+                label={gt`RUN_COMMAND permission`}
                 value={
                   session.status.hasRunCommandPermission
-                    ? gt("Granted")
-                    : gt("Tap to request permission")
+                    ? gt`Granted`
+                    : gt`Tap to request permission`
                 }
                 onPress={() => {
                   if (session.status.hasRunCommandPermission) {
@@ -531,19 +517,17 @@ export function TermuxShellRouteScreen() {
               />
               <SettingsRow
                 icon="doc.on.doc"
-                label={gt("Allow external apps in Termux")}
-                value={gt("Tap to copy one-time ~/.termux/termux.properties command")}
+                label={gt`Allow external apps in Termux`}
+                value={gt`Tap to copy one-time ~/.termux/termux.properties command`}
                 onPress={() => void handleCopySetupCommand()}
               />
             </SettingsSection>
 
-            <SettingsSection title={gt("Background actions")}>
+            <SettingsSection title={gt`Background actions`}>
               <SettingsSwitchRow
                 icon="bolt.circle"
-                label={gt("Auto-start & stop local T3 server")}
-                subtitle={gt(
-                  "Starts t3 in Termux when T3 Code opens and stops the managed server when T3 Code is closed.",
-                )}
+                label={gt`Auto-start & stop local T3 server`}
+                subtitle={gt`Starts t3 in Termux when T3 Code opens and stops the managed server when T3 Code is closed.`}
                 value={session.autoManageServer}
                 disabled={!session.status.supported}
                 onValueChange={(nextValue) => {
@@ -554,15 +538,15 @@ export function TermuxShellRouteScreen() {
                 icon="desktopcomputer"
                 label={
                   session.isLocalhostConnected
-                    ? gt("Local T3 Code server (localhost)")
-                    : gt("Start & connect local T3 Code server")
+                    ? gt`Local T3 Code server (localhost)`
+                    : gt`Start & connect local T3 Code server`
                 }
                 value={
                   session.isConnectingLocalServer
-                    ? gt("Starting Termux server and pairing 127.0.0.1:3773…")
+                    ? gt`Starting Termux server and pairing 127.0.0.1:3773…`
                     : session.isLocalhostConnected
-                      ? gt("Tap to ensure running & reconnect on 127.0.0.1:3773")
-                      : gt("Starts t3 in Termux and adds 127.0.0.1:3773 automatically")
+                      ? gt`Tap to ensure running & reconnect on 127.0.0.1:3773`
+                      : gt`Starts t3 in Termux and adds 127.0.0.1:3773 automatically`
                 }
                 disabled={
                   session.isConnectingLocalServer ||
@@ -573,8 +557,8 @@ export function TermuxShellRouteScreen() {
               />
               <SettingsRow
                 icon="stop.fill"
-                label={gt("Stop local T3 Code server")}
-                value={gt("Stops the T3 server and PTY bridge started by T3 Code in Termux")}
+                label={gt`Stop local T3 Code server`}
+                value={gt`Stops the T3 server and PTY bridge started by T3 Code in Termux`}
                 disabled={
                   session.isConnectingLocalServer ||
                   !session.status.installed ||
@@ -584,8 +568,8 @@ export function TermuxShellRouteScreen() {
               />
               <SettingsRow
                 icon="gearshape"
-                label={gt("Android app settings")}
-                value={gt("Manage permissions and battery optimization")}
+                label={gt`Android app settings`}
+                value={gt`Manage permissions and battery optimization`}
                 disabled={!session.status.supported}
                 onPress={() => {
                   openAppPermissionSettings();
