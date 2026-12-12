@@ -30086,5 +30086,48 @@
     ]
   ],
   "fff1c3d17603f394": "Ten dostawca przyjmuje identyfikator recenzenta, ale nie może wyświetlić listy kandydatów.",
-  "fffee9da1a1944db": "Preferencja urządzenia została zapisana. Zaktualizuj starsze serwery środowisk, aby zastosować tam to ustawienie."
+  "fffee9da1a1944db": "Preferencja urządzenia została zapisana. Zaktualizuj starsze serwery środowisk, aby zastosować tam to ustawienie.",
+  "fef1b5fdb4ae83f5": [
+    "Starting ",
+    [
+      "environment"
+    ],
+    "..."
+  ],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    [
+      "host"
+    ],
+    " is upgrading its database (",
+    [
+      "current"
+    ],
+    " of ",
+    [
+      "total"
+    ],
+    ")"
+  ],
+  "c5f9bb3db2644262": [
+    "T3 Code on ",
+    [
+      "host"
+    ],
+    " is starting up"
+  ],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
+  "789569740dc5c777": [
+    "Upgrading database (",
+    [
+      "current"
+    ],
+    " of ",
+    [
+      "total"
+    ],
+    ")"
+  ],
+  "68ef7cc6c3cc27bb": "Starting"
 }

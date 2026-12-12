@@ -21868,5 +21868,48 @@
     " 설명"
   ],
   "fff1c3d17603f394": "이 제공자는 검토자 ID를 받지만 후보를 나열할 수 없습니다.",
-  "fffee9da1a1944db": "기기 설정이 저장되었습니다. 이전 환경 서버에도 설정을 적용하려면 해당 서버를 업데이트하세요."
+  "fffee9da1a1944db": "기기 설정이 저장되었습니다. 이전 환경 서버에도 설정을 적용하려면 해당 서버를 업데이트하세요.",
+  "fef1b5fdb4ae83f5": [
+    "Starting ",
+    [
+      "environment"
+    ],
+    "..."
+  ],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    [
+      "host"
+    ],
+    " is upgrading its database (",
+    [
+      "current"
+    ],
+    " of ",
+    [
+      "total"
+    ],
+    ")"
+  ],
+  "c5f9bb3db2644262": [
+    "T3 Code on ",
+    [
+      "host"
+    ],
+    " is starting up"
+  ],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
+  "789569740dc5c777": [
+    "Upgrading database (",
+    [
+      "current"
+    ],
+    " of ",
+    [
+      "total"
+    ],
+    ")"
+  ],
+  "68ef7cc6c3cc27bb": "Starting"
 }

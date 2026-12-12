@@ -291,7 +291,8 @@ function isExpectedOffline(environment: EnvironmentPresentation): boolean {
     environment.serverConfig?.environment.alwaysOn === false &&
     (environment.connection.phase === "connecting" ||
       (environment.connection.phase === "reconnecting" &&
-        environment.connection.awaitingApproval !== true))
+        environment.connection.awaitingApproval !== true &&
+        environment.connection.serverStarting !== true))
   );
 }
 

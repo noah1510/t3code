@@ -29,6 +29,12 @@ export interface EnvironmentConnectionPresentation {
    * says where to approve it and shows the code, and is not a failure.
    */
   readonly awaitingApproval?: true;
+  /**
+   * Set while reconnecting because the host answered HTTP 503 that it is still starting up
+   * (e.g. importing or upgrading its database). `error` carries the startup or migration status,
+   * and is not a failure.
+   */
+  readonly serverStarting?: true;
 }
 
 /**
@@ -67,6 +73,16 @@ export function presentConnectionState(
       phase: "reconnecting",
       ...failureError(state.lastFailure),
       awaitingApproval: true,
+    };
+  }
+  if (
+    (state.phase === "connecting" || state.phase === "backoff") &&
+    state.lastFailure?.reason === "server-starting"
+  ) {
+    return {
+      phase: "reconnecting",
+      ...failureError(state.lastFailure),
+      serverStarting: true,
     };
   }
   switch (state.phase) {
@@ -121,6 +137,9 @@ export function connectionStatusText(
       if (connection.awaitingApproval) {
         return error ?? resolve(msg("Waiting for approval on the host"));
       }
+      if (connection.serverStarting) {
+        return error ?? resolve(msg("Starting T3 Code…"));
+      }
       return error
         ? resolve(msg`Failed to connect. Reconnecting... Reason: ${{ error }}`)
         : resolve(msg("Reconnecting..."));
@@ -141,6 +160,9 @@ export function connectionStatusTitle(
 ): string {
   if (connection.awaitingApproval) {
     return resolve(msg("Waiting for approval"));
+  }
+  if (connection.serverStarting) {
+    return connectionErrorText(connection, resolve) ?? resolve(msg("Starting T3 Code…"));
   }
   if (connection.phase === "reconnecting" && connection.error) {
     return resolve(msg("Failed to connect. Reconnecting..."));

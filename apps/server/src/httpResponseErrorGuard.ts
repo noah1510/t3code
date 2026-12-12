@@ -1,8 +1,33 @@
 // These guards run on the raw Node HTTP server before Effect handles requests.
 // oxlint-disable effecttsgo/node-builtin-import
 import type * as NodeHttp from "node:http";
+import * as NodeNet from "node:net";
 import type * as NodeStream from "node:stream";
 import type { DatabaseMigrationProgress, ServerStartupStatus } from "@t3tools/contracts";
+import { isPrivateNetworkHost } from "@t3tools/shared/hostClassification";
+
+/**
+ * Loopback or private-range IPv4 (LAN, tailnet, CGNAT), not link-local, in
+ * plain or IPv4-mapped IPv6 form.
+ */
+export const isPrivateNetworkAddress = (address: string): boolean => {
+  const ipv4 = address.replace(/^::ffff:/i, "");
+  return NodeNet.isIPv4(ipv4) && !ipv4.startsWith("169.254.") && isPrivateNetworkHost(ipv4);
+};
+
+/**
+ * A private-network listener binds every interface but serves only
+ * connections that stay on loopback, a LAN, or the tailnet. Both ends must be
+ * private: a cloud VM or a router port forward hands public clients to a
+ * private local address.
+ */
+export const acceptsPrivateNetworkConnection = (socket: {
+  readonly localAddress?: string | undefined;
+  readonly remoteAddress?: string | undefined;
+}): boolean =>
+  [socket.localAddress, socket.remoteAddress].every(
+    (address) => address !== undefined && isPrivateNetworkAddress(address),
+  );
 
 export function guardHttpResponseWriteErrors<T extends NodeHttp.Server>(
   server: T,
@@ -96,6 +121,15 @@ function startupPage(migration: DatabaseMigrationProgress | null): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="1"><title>Starting T3 Code</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:15px system-ui}main{width:min(300px,80vw);display:grid;gap:10px;justify-items:center}h1{margin:0;font-size:17px;font-weight:500}p{margin:0;opacity:.6;font-variant-numeric:tabular-nums}.hint{font-size:13px;line-height:1.4}.off{visibility:hidden}.track{width:100%;height:4px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent)}.track>div{height:100%;background:currentColor}</style></head><body><main>${content}</main></body></html>`;
 }
 
+export interface RejectRequestsUntilServingOptions {
+  readonly migrationProgress?: () => DatabaseMigrationProgress | null;
+  /**
+   * Controls when a newly attached `request`/`upgrade` listener detaches the
+   * 503 pre-serving guard. Defaults to `() => server.listening`.
+   */
+  readonly canHandoff?: () => boolean;
+}
+
 /**
  * NodeHttpServer listens before serve() attaches its handlers, so requests in
  * between would hang. Its own pre-listen fallback stays silent while any other
@@ -103,8 +137,18 @@ function startupPage(migration: DatabaseMigrationProgress | null): string {
  */
 export function rejectRequestsUntilServing<T extends NodeHttp.Server>(
   server: T,
-  migrationProgress: () => DatabaseMigrationProgress | null = () => null,
+  migrationProgressOrOptions:
+    | (() => DatabaseMigrationProgress | null)
+    | RejectRequestsUntilServingOptions = () => null,
 ): T {
+  const migrationProgress =
+    typeof migrationProgressOrOptions === "function"
+      ? migrationProgressOrOptions
+      : (migrationProgressOrOptions.migrationProgress ?? (() => null));
+  const canHandoff =
+    typeof migrationProgressOrOptions === "function"
+      ? () => server.listening
+      : (migrationProgressOrOptions.canHandoff ?? (() => server.listening));
   const rejectRequest = (request: NodeHttp.IncomingMessage, response: NodeHttp.ServerResponse) => {
     const migration = migrationProgress();
     const html = request.headers.accept?.includes("text/html") === true;
@@ -131,7 +175,7 @@ export function rejectRequestsUntilServing<T extends NodeHttp.Server>(
   server.on("upgrade", rejectUpgrade);
   // Node emits newListener before adding the handler, making the handoff synchronous.
   server.on("newListener", function onNewListener(event) {
-    if (!server.listening) return;
+    if (!canHandoff()) return;
     if (event === "request") server.off("request", rejectRequest);
     if (event === "upgrade") server.off("upgrade", rejectUpgrade);
     if (

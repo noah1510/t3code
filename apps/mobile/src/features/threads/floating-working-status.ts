@@ -46,11 +46,15 @@ export function connectionRetryLabel(
     readonly connectionError: string | null;
     readonly connectionState: EnvironmentConnectionPhase;
     readonly connectionAwaitingApproval?: boolean;
+    readonly connectionServerStarting?: boolean;
   },
   resolve: MessageResolver = m,
 ): string | null {
   if (input.connectionState === "reconnecting" && input.connectionAwaitingApproval) {
     return resolve(msg("Awaiting device approval"));
+  }
+  if (input.connectionState === "reconnecting" && input.connectionServerStarting) {
+    return input.connectionError ?? resolve(msg("Starting T3 Code…"));
   }
   if (input.connectionState !== "connecting" && input.connectionState !== "reconnecting") {
     return null;
