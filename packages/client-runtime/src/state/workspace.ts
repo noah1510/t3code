@@ -204,6 +204,28 @@ function shouldShowWorkspaceConnectionStatus(state: WorkspaceState): boolean {
   );
 }
 
+function singleEnvironmentConnectionLabel(environment: WorkspaceEnvironment, resolve: M): string {
+  if (environment.serverStarting) {
+    const startingStatus = connectionErrorText(
+      {
+        error: environment.connectionError,
+        ...(environment.i18nConnectionError === undefined
+          ? {}
+          : { i18nError: environment.i18nConnectionError }),
+      },
+      resolve,
+    );
+    return startingStatus ?? resolve(msg("Starting T3 Code…"));
+  }
+  if (environment.awaitingApproval) {
+    return resolve(msg("Waiting for approval"));
+  }
+  if (environment.connectionState === "connecting") {
+    return resolve(msg`Connecting to ${{ environment: environment.environmentLabel }}`);
+  }
+  return resolve(msg`Reconnecting to ${{ environment: environment.environmentLabel }}`);
+}
+
 function workspaceConnectionStatusLabel(state: WorkspaceState, resolve: M): string {
   if (state.networkStatus === "offline") return resolve(msg("You are offline"));
   if (state.hasReadyEnvironment && state.hasSyncingConnectedEnvironment) {
@@ -212,11 +234,20 @@ function workspaceConnectionStatusLabel(state: WorkspaceState, resolve: M): stri
       : resolve(msg("Loading threads..."));
   }
   if (state.connectingEnvironments.length === 1) {
-    return resolve(
-      msg`Reconnecting to ${{ environment: state.connectingEnvironments[0]!.environmentLabel }}`,
-    );
+    return singleEnvironmentConnectionLabel(state.connectingEnvironments[0]!, resolve);
   }
   if (state.connectingEnvironments.length > 1) {
+    if (state.connectingEnvironments.every((environment) => environment.serverStarting === true)) {
+      return resolve(
+        msg`${plural(
+          { count: state.connectingEnvironments.length },
+          {
+            one: part`Starting ${{ count: state.connectingEnvironments.length }} environment`,
+            other: part`Starting ${{ count: state.connectingEnvironments.length }} environments`,
+          },
+        )}`,
+      );
+    }
     return resolve(
       msg`${plural(
         { count: state.connectingEnvironments.length },
@@ -235,6 +266,12 @@ function workspaceConnectionStatusLabel(state: WorkspaceState, resolve: M): stri
     resolve,
   );
   if (connectionError !== null) return connectionError;
+  if (state.connectionState === "unsupported") {
+    return resolve(msg("Client not supported"));
+  }
+  if (state.connectionState === "error") {
+    return resolve(msg("Connection failed"));
+  }
   if (state.hasPendingShellSnapshot) {
     return state.hasLoadedShellSnapshot
       ? resolve(msg("Syncing threads..."))
@@ -262,11 +299,18 @@ export function workspaceConnectionStatusPresentation(
     return { label: resolve(msg("Syncing threads...")), showsProgress: false, syncing: true };
   }
   if (!shown) return null;
+  const hasOnlyNonFailureConnecting =
+    state.connectingEnvironments.length > 0 &&
+    state.connectingEnvironments.every(
+      (environment) => environment.connectionError === null || environment.serverStarting === true,
+    );
   return {
     label: workspaceConnectionStatusLabel(state, resolve),
     showsProgress:
       state.networkStatus !== "offline" &&
-      (state.hasReadyEnvironment || state.connectionError === null) &&
+      (state.hasReadyEnvironment ||
+        state.connectionError === null ||
+        hasOnlyNonFailureConnecting) &&
       (state.connectingEnvironments.length > 0 || state.hasPendingShellSnapshot),
     syncing: false,
   };
@@ -337,6 +381,28 @@ function deriveEmptyState(
   }
 
   if (isWorkspaceCatalogPending(catalogState)) {
+    const singleStarting =
+      !catalogState.hasReadyEnvironment &&
+      catalogState.connectingEnvironments.length === 1 &&
+      catalogState.connectingEnvironments[0]?.serverStarting === true
+        ? catalogState.connectingEnvironments[0]
+        : undefined;
+    if (singleStarting !== undefined) {
+      const startingTitle = connectionErrorText(
+        {
+          error: singleStarting.connectionError,
+          ...(singleStarting.i18nConnectionError === undefined
+            ? {}
+            : { i18nError: singleStarting.i18nConnectionError }),
+        },
+        resolve,
+      );
+      return {
+        title: startingTitle ?? resolve(msg("Starting T3 Code…")),
+        detail: resolve(msg("The app will connect as soon as startup finishes.")),
+        loading: true,
+      };
+    }
     return {
       title: catalogState.hasReadyEnvironment
         ? resolve(msg("Loading threads"))

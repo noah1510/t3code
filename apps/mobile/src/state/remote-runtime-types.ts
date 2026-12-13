@@ -25,6 +25,8 @@ export interface ConnectedEnvironmentSummary {
   readonly connectionError: string | null;
   readonly i18nConnectionError?: MarkedText;
   readonly connectionErrorTraceId: string | null;
+  readonly awaitingApproval?: true;
+  readonly serverStarting?: true;
 }
 
 export interface SelectedThreadRef {

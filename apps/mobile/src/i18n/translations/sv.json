@@ -24693,5 +24693,28 @@
     ],
     ")"
   ],
-  "68ef7cc6c3cc27bb": "Starting"
+  "68ef7cc6c3cc27bb": "Starting",
+  "f1e3caa9293b137e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Starting ",
+          [
+            "count"
+          ],
+          " environment"
+        ],
+        "other": [
+          "Starting ",
+          [
+            "count"
+          ],
+          " environments"
+        ]
+      }
+    ]
+  ],
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes."
 }
