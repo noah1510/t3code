@@ -455,10 +455,14 @@ const config: ExpoConfig = {
       {
         android: {
           minSdkVersion: 24,
-          // SDK 58 lacks Kotlin 2.3's runtime-inert annotation. R8 needs explicit InputMerger constructors for widgets.
+          // SDK 58 lacks Kotlin 2.3's runtime-inert annotation. R8 needs explicit InputMerger and Android Auto CarAppService keep rules.
           extraProguardRules: [
             "-dontwarn kotlin.MustUseReturnValues",
             "-keep class * extends androidx.work.InputMerger { <init>(); }",
+            "-keep class expo.modules.t3androidauto.** { *; }",
+            "-keep class androidx.car.app.** { *; }",
+            "-keep interface androidx.car.app.** { *; }",
+            "-keep class android.support.v4.media.** { *; }",
           ].join("\n"),
         },
         ios: {
@@ -477,6 +481,7 @@ const config: ExpoConfig = {
     // Mods run in reverse order; expo-widgets must create and wipe the target before assets are added.
     ...(!isIosPersonalTeamBuild ? ["./plugins/withWidgetLogoAsset.cjs", widgetsPlugin] : []),
     "./plugins/withAndroidNetworkSecurityConfig.cjs",
+    "./plugins/withAndroidAuto.cjs",
     "./plugins/withAndroidGradleHeap.cjs",
     "./plugins/withAndroidInputBackground.cjs",
     "./plugins/withAndroidModernPopupMenu.cjs",

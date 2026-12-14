@@ -309,6 +309,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     microphones?: ReadonlyArray<MicrophoneEntry>;
     dictationEnabled?: boolean;
     rawAudioEnabled?: boolean;
+    handsFreeEnabled?: boolean;
     handsFree?: HandsFreePreferences;
     projectGroupingEnabled?: boolean;
     projectGroupingMode?: SidebarProjectGroupingMode;

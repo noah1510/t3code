@@ -76,6 +76,7 @@ import {
 } from "./handsFreeStateMachine";
 import { sanitizeTextForSpeech } from "./ttsSanitizer";
 import { HandsFreeVad } from "./vad";
+import { prepareBluetoothRecording, releaseBluetoothRecording } from "./nativeAndroidAuto";
 
 const KEEP_AWAKE_TAG = "t3-hands-free-session";
 const METERING_INTERVAL_MS = 80;
@@ -104,7 +105,7 @@ export class HandsFreeSession {
   private state: HandsFreeState;
   private readonly listeners = new Set<() => void>();
   private readonly levelListeners = new Set<(level: number) => void>();
-  private readonly onExit?: () => void;
+  private onExit?: () => void;
   private readonly vad = new HandsFreeVad();
 
   private disposed = false;
@@ -151,11 +152,10 @@ export class HandsFreeSession {
 
   readonly getAudioLevel = (): number => this.audioLevel;
 
-  activate(): void {
+  activate(options: { readonly keepAwake?: boolean } = {}): void {
     if (this.disposed) return;
-    if (!this.keepAwakeActive) {
-      this.keepAwakeActive = true;
-      void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
+    if (options.keepAwake !== false) {
+      this.setKeepAwakeEnabled(true);
     }
     this.unsubscribePrefs?.();
     this.unsubscribePrefs = appAtomRegistry.subscribe(mobilePreferencesAtom, () => {
@@ -163,6 +163,58 @@ export class HandsFreeSession {
       if (prefs.autoListen !== this.state.autoListenEnabled) {
         this.dispatch({ type: "SET_AUTO_LISTEN", enabled: prefs.autoListen });
       }
+    });
+  }
+
+  setKeepAwakeEnabled(enabled: boolean): void {
+    if (this.disposed) return;
+    if (enabled && !this.keepAwakeActive) {
+      this.keepAwakeActive = true;
+      void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
+    } else if (!enabled && this.keepAwakeActive) {
+      this.keepAwakeActive = false;
+      void deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
+    }
+  }
+
+  setActiveThread(thread: HandsFreeActiveThreadRef | null, subtitle?: string): void {
+    if (this.disposed) return;
+    this.dispatch({
+      type: "SET_ACTIVE_THREAD",
+      thread,
+      ...(subtitle !== undefined ? { subtitle } : {}),
+    });
+  }
+
+  async stopAndResetToReady(options: { readonly clearSubtitle?: boolean } = {}): Promise<void> {
+    if (this.disposed) return;
+    this.generation += 1;
+    const run = this.activeRun;
+    this.activeAbort?.abort();
+    this.activeAbort = null;
+    this.activeRun = null;
+    if (run?.runId) {
+      void runAtomCommand(
+        appAtomRegistry,
+        orchestrationEnvironment.v2.dispatchCommand,
+        {
+          environmentId: run.environmentId,
+          input: {
+            type: "run.interrupt",
+            commandId: CommandId.make(uuidv4()),
+            threadId: run.threadId,
+            runId: run.runId,
+            reason: "Hands-Free stopped",
+          },
+        },
+        { reportFailure: false, reportDefect: false },
+      );
+    }
+    await this.stopTtsCleanly();
+    await this.abortAndReleaseRecording();
+    this.dispatch({
+      type: "CANCEL",
+      ...(options.clearSubtitle ? { subtitle: "" } : {}),
     });
   }
 
@@ -367,9 +419,21 @@ export class HandsFreeSession {
         return;
       }
 
+      if (Platform.OS === "android") {
+        // Negotiate Bluetooth HFP/SCO before the start chime so opening words aren't clipped.
+        await prepareBluetoothRecording(900);
+        if (this.disposed || gen !== this.generation) {
+          releaseBluetoothRecording();
+          return;
+        }
+      }
+
       // Play the start chime before acquiring recording ownership so it never conflicts on Android.
       await playHandsFreeCue("listen_start");
-      if (this.disposed || gen !== this.generation) return;
+      if (this.disposed || gen !== this.generation) {
+        if (Platform.OS === "android") releaseBluetoothRecording();
+        return;
+      }
 
       const token = acquireAudioSession("recording", () => {
         if (this.recordingToken === token) {
@@ -449,6 +513,9 @@ export class HandsFreeSession {
     this.recordingToken = null;
     if (token) {
       await releaseAudioSession(token).catch(() => {});
+    }
+    if (Platform.OS === "android") {
+      releaseBluetoothRecording();
     }
   }
 
