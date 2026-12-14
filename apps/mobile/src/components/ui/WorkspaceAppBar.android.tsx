@@ -23,6 +23,7 @@ import { useToolbarLayout } from "./useToolbarLayout";
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
 const FILTER_FILLED_ICON = require("../../../assets/icons/filter-filled.xml");
+const WAVEFORM_ICON = require("../../../assets/icons/waveform.xml");
 // Material TopAppBar: 48dp icon buttons, the last one 4dp from the end.
 const ACTION_SIZE = 48;
 const ACTION_END_INSET = 4;
@@ -30,6 +31,11 @@ const ACTION_END_INSET = 4;
 export interface WorkspaceAppBarProps {
   readonly title: string;
   readonly titleContent?: ReactNode;
+  readonly leadingAction?: {
+    readonly accessibilityLabel: string;
+    readonly icon: "waveform";
+    readonly onPress: () => void;
+  };
   readonly search?: {
     readonly accessibilityLabel: string;
     readonly active: boolean;
@@ -133,7 +139,7 @@ export function WorkspaceAppBar(props: WorkspaceAppBarProps) {
  */
 function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const gt = useGT();
-  const { search, filter } = props;
+  const { leadingAction, search, filter } = props;
   const searching = search?.active === true;
   const { colors } = useControlTheme();
   const tint = colors["--color-header-foreground"];
@@ -204,10 +210,26 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                 </View>
               </RNHostView>
             }
-            // Both slots always exist: Expo UI applies a child insert or removal a frame before the
-            // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
+            // All three slots always exist: Expo UI applies a child insert or removal a frame before
+            // the other children's new props, so changing the slot count drew the wrong glyph mid-switch.
             nativeActions={
               <>
+                <IconButton
+                  enabled={leadingAction !== undefined}
+                  onClick={leadingAction?.onPress}
+                  modifiers={[
+                    size(leadingAction ? ACTION_SIZE : 0, ACTION_SIZE),
+                    ...(leadingAction
+                      ? [semantics({ contentDescription: leadingAction.accessibilityLabel })]
+                      : []),
+                  ]}
+                >
+                  <Icon
+                    source={WAVEFORM_ICON}
+                    size={leadingAction ? 24 : 0}
+                    tint={leadingAction ? tint : "transparent"}
+                  />
+                </IconButton>
                 <IconButton
                   enabled={search !== undefined}
                   onClick={search?.onOpen}

@@ -187,6 +187,8 @@ export interface Preferences {
   readonly microphones?: ReadonlyArray<MicrophoneEntry>;
   readonly dictationEnabled?: boolean;
   readonly rawAudioEnabled?: boolean;
+  /** Labs flag gating Hands-Free Mode entry points and settings. */
+  readonly handsFreeEnabled?: boolean;
   readonly handsFree?: HandsFreePreferences;
   readonly projectGroupingEnabled?: boolean;
   readonly projectGroupingMode?: SidebarProjectGroupingMode;
@@ -481,6 +483,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.rawAudioEnabled === "boolean") {
     preferences.rawAudioEnabled = parsed.rawAudioEnabled;
+  }
+  if (typeof parsed.handsFreeEnabled === "boolean") {
+    preferences.handsFreeEnabled = parsed.handsFreeEnabled;
   }
   const handsFree = sanitizeHandsFreePreferences(parsed.handsFree);
   if (handsFree !== undefined) {

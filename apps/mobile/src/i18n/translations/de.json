@@ -13070,6 +13070,8 @@
   "1c86fec6cd534e04": [["item"], " nach hinten verschieben"],
   "7a9aecbb0df4bf6b": [["item"], " nach ", ["line"], " verschieben"],
   "2c1b72057929c0eb": [["item"], " entfernen"],
+  "eb377e5958484972": "Hands-Free-Modus",
+  "b4d08c7f0205c8cd": "Sprachgesteuerter Assistent zum Kochen und Autofahren. Fügt einen Hands-Free-Startbutton auf der Startseite hinzu und schaltet Einstellungen → Sprache → Hands-Free frei.",
   "f5fd75572ccee50a": "Runs a localhost PTY bridge invisibly via Termux’s RUN_COMMAND API so you can use a local Termux shell inside T3 Code.",
   "4a7c54b9ad89f761": "Open Termux Shell",
   "e4f6c36ca4b197da": "Android prototype",
