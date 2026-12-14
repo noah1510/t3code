@@ -143,6 +143,8 @@ import {
   SettingsVoiceAdvancedRouteScreen,
   SettingsVoiceRouteScreen,
 } from "./features/settings/SettingsVoiceRouteScreen";
+import { SettingsVoiceHandsFreeRouteScreen } from "./features/hands-free/SettingsVoiceHandsFreeRouteScreen";
+import { HandsFreeRouteScreen } from "./features/hands-free/HandsFreeRouteScreen";
 import { SettingsVoiceModelsRouteScreen } from "./features/settings/SettingsVoiceModelsRouteScreen";
 import {
   SettingsOpenSourceLicenseRouteScreen,
@@ -209,6 +211,8 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   SettingsKeyboard: msg("Keyboard"),
   SettingsVoice: msg("Voice"),
   SettingsVoiceAdvanced: msg("Advanced"),
+  SettingsVoiceHandsFree: msg("Hands-Free"),
+  HandsFree: msg("Hands-Free"),
   SettingsFollowUp: msg({ context: "noun, settings page title" })`Chat`,
   SettingsScheduledTasks: msg("Scheduled tasks"),
   SettingsScheduledTaskNew: msg("New scheduled task"),
@@ -388,6 +392,11 @@ const SETTINGS_SCREENS = {
   SettingsVoiceAdvanced: createNativeStackScreen({
     screen: SettingsVoiceAdvancedRouteScreen,
     linking: "settings/voice/advanced",
+    options: settingsPage(),
+  }),
+  SettingsVoiceHandsFree: createNativeStackScreen({
+    screen: SettingsVoiceHandsFreeRouteScreen,
+    linking: "settings/voice/hands-free",
     options: settingsPage(),
   }),
   SettingsVoiceModels: createNativeStackScreen({
@@ -764,6 +773,11 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: TermuxShellRouteScreen,
       linking: "termux-shell",
       options: pageRoute({ header: "solid" }),
+    }),
+    HandsFree: createNativeStackScreen({
+      screen: HandsFreeRouteScreen,
+      linking: "hands-free",
+      options: modalRoute({ header: "none" }),
     }),
     ThreadInspectorFullscreen: createNativeStackScreen({
       screen: FullscreenThreadRouteScreen,

@@ -170,15 +170,20 @@ function environmentTranscriber(
   prepared: PreparedConnection,
   canSend: () => boolean,
   cloud?: CloudDestination,
+  speechLanguage: string = DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS.speechLanguage,
 ) {
   const provider = cloud?.provider;
   const model = cloud?.provider === "openrouter" ? cloud.model : undefined;
+  const options =
+    speechLanguage === DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS.speechLanguage
+      ? DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS
+      : { ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, speechLanguage };
   return createEnvironmentTranscriber({
     canSend,
     prepare: async (signal) => {
       if (provider) {
         await runSpeech(requireCloudSpeechKey(prepared, provider), signal, canSend);
-        return "auto";
+        return speechLanguage;
       }
       const status = await runSpeech(getEnvironmentSpeechStatus(prepared), signal, canSend);
       if (!status.supported)
@@ -198,34 +203,44 @@ function environmentTranscriber(
               languages: status.languages,
               supportsLanguageDetection: status.supportsLanguageDetection ?? false,
             },
-            "auto",
+            speechLanguage,
           )
-        : "auto";
+        : speechLanguage;
     },
     decode: decodeRecording,
     upload: async (pcm, signal) =>
       (
         await runSpeech(
           provider
-            ? transcribeCloudPcm(
-                prepared,
-                provider,
-                pcm,
-                DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-                canSend,
-                model,
-              )
-            : transcribeEnvironmentPcm(
-                prepared,
-                pcm,
-                DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-                canSend,
-              ),
+            ? transcribeCloudPcm(prepared, provider, pcm, options, canSend, model)
+            : transcribeEnvironmentPcm(prepared, pcm, options, canSend),
           signal,
           canSend,
         )
       ).text,
   });
+}
+
+/** Builds a transcriber for the currently configured voice destination with an explicit language override. */
+export function resolveConfiguredVoiceTranscriber(speechLanguage: string) {
+  const grant = appAtomRegistry.get(voiceGrantAtom);
+  if (!grant) return null;
+  const cloud = grant.destination.kind === "cloud" ? grant.destination : undefined;
+  const connectionAtom = (cloud ? cloudVoiceConnectionAtom : voiceConnectionAtom)(
+    grant.destination.environmentId,
+  );
+  const connection = appAtomRegistry.get(connectionAtom);
+  if (!connection) return { transcriber: null } as const;
+  return {
+    transcriber: environmentTranscriber(
+      connection,
+      () =>
+        appAtomRegistry.get(voiceGrantAtom) === grant &&
+        appAtomRegistry.get(connectionAtom) === connection,
+      cloud,
+      speechLanguage,
+    ),
+  } as const;
 }
 
 const speechAtom = <A, E>(

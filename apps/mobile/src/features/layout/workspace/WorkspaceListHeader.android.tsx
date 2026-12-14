@@ -89,6 +89,17 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
         onSubmit: () => searchHistory.remember(search.value),
         onClear: () => searchHistory.remember(search.value),
       }}
+      actions={
+        connectionState.hasConnections && props.onOpenHandsFree
+          ? [
+              {
+                accessibilityLabel: gt`Hands-Free`,
+                icon: "waveform",
+                onPress: props.onOpenHandsFree,
+              },
+            ]
+          : undefined
+      }
       menus={
         connectionState.hasConnections
           ? [

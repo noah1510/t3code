@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { AsyncResult } from "effect/reactivity";
 import { uuidv4 } from "../../lib/uuid";
 import { use } from "react";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
@@ -18,6 +19,8 @@ import {
 import { useThreadSearchHistory } from "./useThreadSearchHistory";
 
 import { useProjects } from "../../state/entities";
+import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { threadListEnvironmentsAtom } from "../../state/presentation";
 import {
   searchThreadShellsAtom,
@@ -53,6 +56,11 @@ import { useSelectWorkspaceTab } from "../layout/workspace/useSelectWorkspaceTab
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { WorkspaceListEmptyDetail } from "../layout/workspace/WorkspaceListEmptyDetail";
 import { WorkspaceListHeader } from "../layout/workspace/WorkspaceListHeader";
+import {
+  filterThreadsForHandsFreeVisibility,
+  isHandsFreeProject,
+} from "../hands-free/handsFreeProject";
+import { normalizeHandsFreePreferences } from "../hands-free/handsFreeSettings";
 import { buildHomeListFilterMenuItems, homeListFilterEnvironments } from "./home-list-filter-menu";
 
 export function HomeRouteScreen() {
@@ -178,6 +186,39 @@ export function HomeRouteScreen() {
   );
   const selectedProjectKey =
     resolveHomeProjectFilterScope(projectScopes, projects, listOptions)?.key ?? null;
+  const preferencesResult = useAtomValue(mobilePreferencesAtom);
+  const savePreferences = useAtomCommand(saveMobilePreferences);
+  const handsFreePrefs = normalizeHandsFreePreferences(
+    AsyncResult.isSuccess(preferencesResult) ? preferencesResult.value.handsFree : undefined,
+  );
+  const hasHandsFreeProject = projects.some((project) =>
+    isHandsFreeProject(project, {
+      environmentId: handsFreePrefs.environmentId,
+      projectId: handsFreePrefs.projectId,
+    }),
+  );
+  const visibleThreads = useMemo(
+    () =>
+      filterThreadsForHandsFreeVisibility({
+        threads,
+        projects,
+        matcher: {
+          environmentId: handsFreePrefs.environmentId,
+          projectId: handsFreePrefs.projectId,
+        },
+        hideHandsFreeProject: handsFreePrefs.hideProjectInThreadList && !searching,
+        explicitlyScopedToProject: selectedProjectKey !== null,
+      }),
+    [
+      threads,
+      projects,
+      handsFreePrefs.environmentId,
+      handsFreePrefs.projectId,
+      handsFreePrefs.hideProjectInThreadList,
+      searching,
+      selectedProjectKey,
+    ],
+  );
   const selectionResetKey = `${selectedEnvironmentId ?? "all"}:${selectedProjectKey ?? "all"}:${searchQuery.trim()}`;
   const [lastSelectionResetKey, setLastSelectionResetKey] = useState(selectionResetKey);
   const resetSelection = lastSelectionResetKey !== selectionResetKey;
@@ -205,6 +246,7 @@ export function HomeRouteScreen() {
       <WorkspaceListHeader
         accessibilityLabel={gt`T3 Code, Threads`}
         onOpenEnvironments={() => openSettings(navigation, "SettingsEnvironments")}
+        onOpenHandsFree={() => navigation.navigate("HandsFree")}
         search={{
           value: searchQuery,
           onChangeText: setSearchQuery,
@@ -223,6 +265,20 @@ export function HomeRouteScreen() {
               onProjectChange: setSelectedProjectKey,
               ...(hasSelectableThreads && !effectiveSelection.active
                 ? { onSelectThreads: () => setSelection(enterThreadSelection()) }
+                : {}),
+              ...(hasHandsFreeProject
+                ? {
+                    handsFreeToggle: {
+                      hidden: handsFreePrefs.hideProjectInThreadList,
+                      onToggle: () =>
+                        void savePreferences({
+                          handsFree: {
+                            ...handsFreePrefs,
+                            hideProjectInThreadList: !handsFreePrefs.hideProjectInThreadList,
+                          },
+                        }),
+                    },
+                  }
                 : {}),
             },
             m,
@@ -277,7 +333,7 @@ export function HomeRouteScreen() {
         selectedEnvironmentId={selectedEnvironmentId}
         selectedProjectKey={selectedProjectKey}
         selection={effectiveSelection}
-        threads={threads}
+        threads={visibleThreads}
         visible={visible}
       />
     </>

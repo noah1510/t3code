@@ -5,6 +5,7 @@ on:
     branches:
       - feat/android-native
       - feat/android-termux-shell-prototype
+      - feat/android-hands-free-phase1
   workflow_dispatch:
     inputs:
       build_mode:
@@ -58,10 +59,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Run Termux bridge unit & E2E tests
+      - name: Run Termux & Hands-Free unit & E2E tests
         working-directory: apps/mobile
         run: |
-          vp test run src/features/termux/termuxShellProtocol.test.ts src/features/termux/termuxLocalServer.test.ts src/features/termux/termuxPtyBridgeScript.e2e.test.ts
+          vp test run src/features/termux/termuxShellProtocol.test.ts src/features/termux/termuxLocalServer.test.ts src/features/termux/termuxPtyBridgeScript.e2e.test.ts src/features/hands-free/handsFree.test.ts
 
       - name: Prebuild Android project
         working-directory: apps/mobile

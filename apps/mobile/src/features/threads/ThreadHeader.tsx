@@ -1,5 +1,6 @@
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
+import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { View } from "react-native";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -56,6 +57,7 @@ export function ThreadHeader(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
+  const navigation = useNavigation();
   const goBack = useWorkspaceBackNavigation();
   const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
@@ -127,6 +129,19 @@ export function ThreadHeader(props: {
       disabled: !props.gitControls.canOpenFiles,
       separateBackground: false,
       onPress: filesVisible ? toggleAuxiliaryPane : props.onOpenFilesInspector,
+    });
+  }
+  if (thread) {
+    actions.push({
+      accessibilityLabel: gt`Hands-Free`,
+      icon: "waveform",
+      overflowOnly: true,
+      disabled: !canOperate,
+      onPress: () =>
+        navigation.navigate("HandsFree", {
+          environmentId: String(thread.environmentId),
+          threadId: String(thread.id),
+        }),
     });
   }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
