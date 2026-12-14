@@ -8297,5 +8297,151 @@
   "845177f66a2eebea": "Automatisch",
   "62e73a0258ffec13": "Sprachen durchsuchen",
   "531a19a580a8fbfc": [["count", "plural", { "one": ["Alle ", ["count"], " Sprache anzeigen"], "other": ["Alle ", ["count"], " Sprachen anzeigen"] }]],
-  "2a1ab27527e7df85": "Keine passenden Sprachen."
+  "2a1ab27527e7df85": "Keine passenden Sprachen.",
+  "8c25e8a5f5233b22": "Hands-Free",
+  "1c4e8f979f5fe1f0": "Hört zu",
+  "fe6418c051a437f1": "Verarbeitet",
+  "1f743ee23a0ec5ed": "Spricht",
+  "a8507db893362026": "Zum Sprechen irgendwo tippen",
+  "e2eabcf827700e64": "Zum Senden irgendwo tippen",
+  "69f66f99ea8edf76": "Zum Unterbrechen irgendwo tippen",
+  "94ad15365dd503b3": "Zum Abbrechen irgendwo tippen",
+  "153105fae7a0fffd": [
+    [
+      "active",
+      "plural",
+      {
+        "one": [["active"], " aktiv"],
+        "other": [["active"], " aktiv"]
+      }
+    ],
+    " · ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " wartet"],
+        "other": [["waiting"], " warten"]
+      }
+    ]
+  ],
+  "6b02cb6486376860": [
+    [
+      "active",
+      "plural",
+      {
+        "one": [["active"], " aktiv"],
+        "other": [["active"], " aktiv"]
+      }
+    ],
+    " · ",
+    [
+      "ready",
+      "plural",
+      {
+        "one": [["ready"], " fertig"],
+        "other": [["ready"], " fertig"]
+      }
+    ]
+  ],
+  "a2be1b2b273dc571": "Neues Thema",
+  "e0aae4399e0146e5": "Hands-Free-Einstellungen",
+  "759c9a0f6f932bcb": "Auto-Zuhören pausiert",
+  "a8c997ff7c4722e6": "Bereit für deine Stimme",
+  "f03bd1dcda0e963c": "Auto-Zuhören fortsetzen",
+  "2cfe0e61ad61df3e": "Auto-Zuhören stummschalten",
+  "87f585ba36aad0fb": "Fortsetzen",
+  "dcbbc53b4ba5e62b": "Stumm",
+  "0fcd047183e21a31": "Beenden",
+  "11db0c283285309b": "Hands-Free-Projekt bereit",
+  "5e49c2239031227e": ["Projekt „", ["project"], "“ mit ", ["file"], " v2 erstellt."],
+  "94abf48838f18345": ["Vorhandenes Projekt „", ["project"], "“ ausgewählt."],
+  "539b901aac597ee2": "Projekt konnte nicht eingerichtet werden",
+  "22beaf14ce1314c4": [["file"], " v2 schreiben?"],
+  "e120f3c8341d8f66": [
+    "Schreibt den Hands-Free-Assistenten-Prompt (",
+    ["file"],
+    " v2) in „",
+    ["project"],
+    "“."
+  ],
+  "b902075d5c27825b": "Datei schreiben",
+  "6353ea8d5a4270f6": [["file"], " aktualisiert"],
+  "7639db160acc1157": ["Hands-Free-v2-Anweisungen in „", ["project"], "“ gespeichert."],
+  "e5d953a3dcce4839": [["file"], " konnte nicht geschrieben werden"],
+  "a2ce7fba38d3b4a9": ["App-Sprache (", ["language"], ")"],
+  "621266d192f55f53": "Wie Hands-Free",
+  "268b2ca01955f1e1": "Hands-Free starten",
+  "42b4cb3edb1713f3": "Minimalistische Sprachansicht zum Kochen und Autofahren",
+  "16f4ff0eddff8343": "Hands-Free-Projekt",
+  "15d6ec5c93ab8324": [
+    "Hands-Free-Gespräche bleiben in einem eigenen Projekt mit ",
+    ["file"],
+    " v2, damit normale Coding-Threads unberührt bleiben."
+  ],
+  "ba30007427030d21": "Keine",
+  "1fe8051811293133": ["Automatisch anlegen (", ["name"], ")"],
+  "07f854748c03b247": [["file"], " (v2) schreiben"],
+  "d751672b3fc8ef4f": "Verifizierte Hands-Free-Anweisungen anlegen oder aktualisieren",
+  "01f453eb738b7888": "In Thread-Liste ausblenden",
+  "61e789d0b57c041b": "Hands-Free-Threads aus der normalen Startansicht heraushalten",
+  "b596f5413b4c7b87": "Assistenten-Modell",
+  "0b6669008383c258": [
+    "Wähle einen beliebigen bereiten Provider und ein Modell. Bei Antigravity ist ",
+    ["model"],
+    " mit mittlerem Denken der Standard; niedriges Denken ist die schnellere Alternative."
+  ],
+  "fa7267dd9669379d": "Modell",
+  "bfe26ebd9eb97d4f": "Standard",
+  "c70fb9163b47c74c": "Spracheingabe-Pfad",
+  "310d314d5601dd8b": [
+    "Direktes ",
+    ["protocol"],
+    "-Audio sendet kompakte ",
+    ["format"],
+    "-Aufnahmen ohne separaten Transkriptionsschritt direkt an das Modell."
+  ],
+  "7dddc6041024983f": "Das gewählte Modell unterstützt keinen nativen Audio-Input; stattdessen wird konfigurierte Spracherkennung verwendet.",
+  "a97bd112516c849d": ["Direktes ", ["protocol"], "-Audio"],
+  "73914c77ba9cbab6": "Standard für audiofähige Modelle – schneller und stärker bei gemischten Fachbegriffen.",
+  "142fe12ef204e271": "Vom gewählten Modell nicht unterstützt.",
+  "dbb44f44b9a7b2d0": ["Konfigurierte Spracherkennung (", ["acronym"], ")"],
+  "08c6a53652937804": "Funktioniert mit jedem Modell, zeigt Live-Untertitel und ermöglicht lokale Sprachbefehle.",
+  "7c89b3f59b44ee24": "Sprachen",
+  "0093506ad8eb1c8d": "Spracherkennung und Vorlesen folgen standardmäßig der Hands-Free-Sprache und lassen sich einzeln überschreiben.",
+  "f1bb27f9aa1eaa3a": "Hands-Free-Prompt",
+  "253a6e8e59ca7bf1": ["Spracherkennung (", ["acronym"], ")"],
+  "5292d62665566e87": ["Vorlesen (", ["acronym"], ")"],
+  "e55b6868eba798d4": "Session",
+  "da13926753796c92": [
+    "Der Phase-1-Prototyp führt Hands-Free-Assistenten-Turns im Modus ",
+    ["mode"],
+    " ohne Freigabe-Rückfragen aus."
+  ],
+  "216ecbcfc1fe937d": "Nach Antwort automatisch zuhören",
+  "cb01cd6f9bc8d898": "Mikrofon nach jeder gesprochenen Antwort automatisch öffnen",
+  "4c3fd25938896d23": ["„", ["name"], "“ mit ", ["file"], " v2 anlegen"],
+  "0056d55369b17fde": "Vorhandene Projekte",
+  "68ac331821186bde": ["Unterstützt direktes ", ["protocol"], "-Audio"],
+  "da68cab2b2295801": "Wie App-Sprache",
+  "f2f0afb44094723b": "Neues Thema gestartet.",
+  "dba70228dc697623": "Für den Hands-Free-Modus wird Mikrofonzugriff benötigt.",
+  "767d3d11bf728ba2": "Mikrofonaufnahme konnte nicht gestartet werden.",
+  "276d20f86283acc1": "Verbinde zuerst eine Umgebung, bevor du Hands-Free startest.",
+  "660d4ac97c0bc53c": "Auf dieser Umgebung ist kein bereites Provider-Modell verfügbar.",
+  "be6df23c2f86f6c2": "Sprachnachricht wird gesendet…",
+  "50fbd8d1734a2f2a": "Transkribiere…",
+  "3c313255463a9c76": "Sprachnachricht gesendet…",
+  "34bcc622824f3761": "Hands-Free-Anfrage fehlgeschlagen.",
+  "731fbda5278012ed": "Die Sprachaufnahme war leer. Sprich bitte noch einmal.",
+  "d8a11514e1c43f1d": "Kein Spracherkennungs-Provider verfügbar. Prüfe Einstellungen → Sprache.",
+  "e00da1945f2d70b6": "Zeitüberschreitung bei der Spracherkennung. Bitte erneut versuchen.",
+  "b812ba5bba5bff52": "Der Assistenten-Lauf ist ohne Antwort fehlgeschlagen.",
+  "06dd3c346ccce991": "Erledigt.",
+  "68fda01ea5f8260f": "Zeitüberschreitung beim Warten auf die Assistenten-Antwort.",
+  "4a16edad9c66aa44": "Die Assistenten-Antwort konnte nicht abgespielt werden.",
+  "26d15185f89eed73": "Hands-Free-Threads anzeigen",
+  "e55a3e8f0f7cc4d5": "Hands-Free-Threads ausblenden",
+  "7d5f20dc8dc40dd1": "Sprachassistent, Modell, Sprachen und Eingabepfad",
+  "0623d3c975bc6425": "Hands-Free öffnen"
 }

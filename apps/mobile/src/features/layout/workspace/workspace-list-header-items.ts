@@ -43,10 +43,23 @@ export function createWorkspaceListHeaderItems(input: {
     readonly items: ReadonlyArray<AppBarMenuItem>;
   };
   readonly onOpenSettings?: () => void;
+  readonly onOpenHandsFree?: () => void;
   readonly resolve?: MessageResolver;
 }): NativeStackHeaderItem[] {
   const resolve = input.resolve ?? mSource;
   return [
+    ...(input.onOpenHandsFree
+      ? [
+          withNativeGlassHeaderItem({
+            type: "button",
+            axisBehavior: "horizontalOnly",
+            label: resolve(msg("Hands-Free")),
+            accessibilityLabel: resolve(msg("Open Hands-Free")),
+            icon: sfSymbolIcon("waveform"),
+            onPress: input.onOpenHandsFree,
+          }),
+        ]
+      : []),
     withNativeGlassHeaderItem({
       type: "menu",
       axisBehavior: "horizontalOnly",

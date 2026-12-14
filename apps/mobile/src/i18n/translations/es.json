@@ -7910,7 +7910,7 @@
   "6e4e11b57aae1847": "dispositivos",
   "70d25c4705ec20bc": "revocar",
   "99868f19860aac63": "permisos",
-  "923433741e1c10a2": "Conectado",
+  "923433741e1c10a2": "Connected",
   "0f789aa53e979191": "Revocando…",
   "298626ac75c60f72": "No hay enlaces de emparejamiento.",
   "21a479a4e2ae9e93": ["Enlace creado a las ", ["time"]],
@@ -8137,5 +8137,151 @@
   "845177f66a2eebea": "Auto",
   "62e73a0258ffec13": "Search languages",
   "531a19a580a8fbfc": [["count", "plural", { "one": ["Show all ", ["count"], " languages"], "other": ["Show all ", ["count"], " languages"] }]],
-  "2a1ab27527e7df85": "No language matches."
+  "2a1ab27527e7df85": "No language matches.",
+  "8c25e8a5f5233b22": "Hands-Free",
+  "1c4e8f979f5fe1f0": "Listening",
+  "fe6418c051a437f1": "Processing",
+  "1f743ee23a0ec5ed": "Speaking",
+  "a8507db893362026": "Tap anywhere to speak",
+  "e2eabcf827700e64": "Tap anywhere to send",
+  "69f66f99ea8edf76": "Tap anywhere to interrupt",
+  "94ad15365dd503b3": "Tap anywhere to cancel",
+  "153105fae7a0fffd": [
+    [
+      "active",
+      "plural",
+      {
+        "one": [["active"], " active"],
+        "other": [["active"], " active"]
+      }
+    ],
+    " · ",
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " waiting"],
+        "other": [["waiting"], " waiting"]
+      }
+    ]
+  ],
+  "6b02cb6486376860": [
+    [
+      "active",
+      "plural",
+      {
+        "one": [["active"], " active"],
+        "other": [["active"], " active"]
+      }
+    ],
+    " · ",
+    [
+      "ready",
+      "plural",
+      {
+        "one": [["ready"], " ready"],
+        "other": [["ready"], " ready"]
+      }
+    ]
+  ],
+  "a2be1b2b273dc571": "New topic",
+  "e0aae4399e0146e5": "Hands-Free settings",
+  "759c9a0f6f932bcb": "Auto-listen paused",
+  "a8c997ff7c4722e6": "Ready for your voice",
+  "f03bd1dcda0e963c": "Resume auto-listen",
+  "2cfe0e61ad61df3e": "Mute auto-listen",
+  "87f585ba36aad0fb": "Resume",
+  "dcbbc53b4ba5e62b": "Mute",
+  "0fcd047183e21a31": "End",
+  "11db0c283285309b": "Hands-Free project ready",
+  "5e49c2239031227e": ["Created project “", ["project"], "” with ", ["file"], " v2."],
+  "94abf48838f18345": ["Selected existing project “", ["project"], "”."],
+  "539b901aac597ee2": "Could not set up project",
+  "22beaf14ce1314c4": ["Write ", ["file"], " v2?"],
+  "e120f3c8341d8f66": [
+    "This writes the Hands-Free assistant prompt (",
+    ["file"],
+    " v2) into “",
+    ["project"],
+    "”."
+  ],
+  "b902075d5c27825b": "Write file",
+  "6353ea8d5a4270f6": [["file"], " updated"],
+  "7639db160acc1157": ["Saved the Hands-Free v2 instructions in “", ["project"], "”."],
+  "e5d953a3dcce4839": ["Could not write ", ["file"]],
+  "a2ce7fba38d3b4a9": ["App language (", ["language"], ")"],
+  "621266d192f55f53": "Same as Hands-Free",
+  "268b2ca01955f1e1": "Start Hands-Free",
+  "42b4cb3edb1713f3": "Minimal voice-first view for cooking and driving",
+  "16f4ff0eddff8343": "Hands-Free project",
+  "15d6ec5c93ab8324": [
+    "Hands-Free conversations stay in their own project with ",
+    ["file"],
+    " v2 so normal coding threads remain untouched."
+  ],
+  "ba30007427030d21": "None",
+  "1fe8051811293133": ["Auto-create (", ["name"], ")"],
+  "07f854748c03b247": ["Write ", ["file"], " (v2)"],
+  "d751672b3fc8ef4f": "Install or refresh the verified Hands-Free instructions",
+  "01f453eb738b7888": "Hide in thread list",
+  "61e789d0b57c041b": "Keep Hands-Free threads out of the default Home list",
+  "b596f5413b4c7b87": "Assistant model",
+  "0b6669008383c258": [
+    "Choose any ready provider and model. For Antigravity, ",
+    ["model"],
+    " with medium thinking is the default; low thinking is a faster option."
+  ],
+  "fa7267dd9669379d": "Model",
+  "bfe26ebd9eb97d4f": "Default",
+  "c70fb9163b47c74c": "Voice input path",
+  "310d314d5601dd8b": [
+    "Direct ",
+    ["protocol"],
+    " audio sends compact ",
+    ["format"],
+    " recordings straight to the model without a separate transcription step."
+  ],
+  "7dddc6041024983f": "The selected model does not advertise native audio input, so configured speech-to-text is used.",
+  "a97bd112516c849d": ["Direct ", ["protocol"], " audio"],
+  "73914c77ba9cbab6": "Default for audio-capable models — faster and stronger on mixed technical terms.",
+  "142fe12ef204e271": "Not supported by the selected model.",
+  "dbb44f44b9a7b2d0": ["Configured speech-to-text (", ["acronym"], ")"],
+  "08c6a53652937804": "Works with any model, shows live transcript subtitles, and enables local voice commands.",
+  "7c89b3f59b44ee24": "Languages",
+  "0093506ad8eb1c8d": "Speech recognition and read aloud follow the Hands-Free language by default, or can be overridden independently.",
+  "f1bb27f9aa1eaa3a": "Hands-Free prompt",
+  "253a6e8e59ca7bf1": ["Speech recognition (", ["acronym"], ")"],
+  "5292d62665566e87": ["Read aloud (", ["acronym"], ")"],
+  "e55b6868eba798d4": "Session",
+  "da13926753796c92": [
+    "Phase 1 prototype runs Hands-Free assistant turns in ",
+    ["mode"],
+    " mode without approval prompts."
+  ],
+  "216ecbcfc1fe937d": "Auto-listen after reply",
+  "cb01cd6f9bc8d898": "Open the microphone automatically after each spoken response",
+  "4c3fd25938896d23": ["Create “", ["name"], "” with ", ["file"], " v2"],
+  "0056d55369b17fde": "Existing projects",
+  "68ac331821186bde": ["Supports direct ", ["protocol"], " audio"],
+  "da68cab2b2295801": "Match app language",
+  "f2f0afb44094723b": "Started a fresh topic.",
+  "dba70228dc697623": "Microphone permission is required for Hands-Free mode.",
+  "767d3d11bf728ba2": "Could not start microphone recording.",
+  "276d20f86283acc1": "Connect to an environment before starting Hands-Free.",
+  "660d4ac97c0bc53c": "No ready provider model is available on this environment.",
+  "be6df23c2f86f6c2": "Sending voice message…",
+  "50fbd8d1734a2f2a": "Transcribing…",
+  "3c313255463a9c76": "Voice message sent…",
+  "34bcc622824f3761": "Hands-Free request failed.",
+  "731fbda5278012ed": "The voice recording was empty. Try speaking again.",
+  "d8a11514e1c43f1d": "No speech-to-text provider is available. Check Settings → Voice.",
+  "e00da1945f2d70b6": "Speech transcription timed out. Try speaking again.",
+  "b812ba5bba5bff52": "The assistant run failed without a reply.",
+  "06dd3c346ccce991": "Done.",
+  "68fda01ea5f8260f": "Timed out waiting for the assistant reply.",
+  "4a16edad9c66aa44": "Could not play the assistant reply.",
+  "26d15185f89eed73": "Show Hands-Free threads",
+  "e55a3e8f0f7cc4d5": "Hide Hands-Free threads",
+  "7d5f20dc8dc40dd1": "Voice-first assistant, model, languages, and input path",
+  "0623d3c975bc6425": "Open Hands-Free"
 }

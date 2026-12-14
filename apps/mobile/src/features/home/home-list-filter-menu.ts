@@ -54,6 +54,10 @@ export function buildHomeListFilterMenuItems(
     readonly onEnvironmentChange: (environmentId: EnvironmentId | null) => void;
     readonly onProjectChange: (projectKey: string | null) => void;
     readonly onSelectThreads?: () => void;
+    readonly handsFreeToggle?: {
+      readonly hidden: boolean;
+      readonly onToggle: () => void;
+    };
   },
   resolve: MessageResolver = mSource,
 ): AppBarMenuItem[] {
@@ -65,6 +69,18 @@ export function buildHomeListFilterMenuItems(
             title: resolve(msg("Select threads")),
             icon: "checkmark.circle",
             onPress: props.onSelectThreads,
+          },
+        ]
+      : []),
+    ...(props.handsFreeToggle
+      ? [
+          {
+            id: "toggle-hands-free-threads",
+            title: props.handsFreeToggle.hidden
+              ? resolve(msg("Show Hands-Free threads"))
+              : resolve(msg("Hide Hands-Free threads")),
+            icon: props.handsFreeToggle.hidden ? "eye" : "eye.slash",
+            onPress: props.handsFreeToggle.onToggle,
           },
         ]
       : []),
