@@ -38,7 +38,7 @@ import {
   encodeTerminalPaste,
   resolveModifiedTerminalInput,
   type PendingModifier,
-} from "../terminal/terminalInput";
+} from "@t3tools/client-runtime/mobile-terminal-input";
 import { getMobileTerminalTheme } from "../terminal/terminalTheme";
 import { openAppPermissionSettings, openTermuxApp } from "./nativeTermuxBridge";
 import { useLocalTermuxSession } from "./useLocalTermuxSession";

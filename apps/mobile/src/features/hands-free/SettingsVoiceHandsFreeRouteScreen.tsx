@@ -172,29 +172,33 @@ export function SettingsVoiceHandsFreeRouteScreen() {
     setSheet(null);
   };
 
-  const handleCreateOrEnsureProject = async () => {
+  const handleCreateOrEnsureProject = () => {
     if (!environmentId || busyProjectAction) return;
     setBusyProjectAction(true);
-    try {
-      const ensured = await ensureHandsFreeProject({
-        environmentId,
-        configuredProjectId: null,
+    void ensureHandsFreeProject({
+      environmentId,
+      configuredProjectId: null,
+    })
+      .then(
+        (ensured) => {
+          setSheet(null);
+          Dialog.alert(
+            gt`Hands-Free project ready`,
+            ensured.created
+              ? gt`Created project “${{ project: ensured.title }}” with ${{ file: "AGENTS.md" }} v2.`
+              : gt`Selected existing project “${{ project: ensured.title }}”.`,
+          );
+        },
+        (error: unknown) => {
+          Dialog.alert(
+            gt`Could not set up project`,
+            error instanceof Error ? error.message : gt`An error occurred.`,
+          );
+        },
+      )
+      .finally(() => {
+        setBusyProjectAction(false);
       });
-      setSheet(null);
-      Dialog.alert(
-        gt`Hands-Free project ready`,
-        ensured.created
-          ? gt`Created project “${{ project: ensured.title }}” with ${{ file: "AGENTS.md" }} v2.`
-          : gt`Selected existing project “${{ project: ensured.title }}”.`,
-      );
-    } catch (error) {
-      Dialog.alert(
-        gt`Could not set up project`,
-        error instanceof Error ? error.message : gt`An error occurred.`,
-      );
-    } finally {
-      setBusyProjectAction(false);
-    }
   };
 
   const handleWriteAgentsMd = async () => {
