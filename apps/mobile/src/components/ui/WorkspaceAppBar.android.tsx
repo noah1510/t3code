@@ -23,6 +23,7 @@ import { useToolbarLayout } from "./useToolbarLayout";
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
 const FILTER_FILLED_ICON = require("../../../assets/icons/filter-filled.xml");
+const WAVEFORM_ICON = require("../../../assets/icons/waveform.xml");
 // Material TopAppBar: 48dp icon buttons, the last one 4dp from the end.
 const ACTION_SIZE = 48;
 const ACTION_END_INSET = 4;
@@ -30,6 +31,11 @@ const ACTION_END_INSET = 4;
 export interface WorkspaceAppBarProps {
   readonly title: string;
   readonly titleContent?: ReactNode;
+  readonly leadingAction?: {
+    readonly accessibilityLabel: string;
+    readonly icon: "waveform";
+    readonly onPress: () => void;
+  };
   readonly search?: {
     readonly accessibilityLabel: string;
     readonly active: boolean;
@@ -133,7 +139,7 @@ export function WorkspaceAppBar(props: WorkspaceAppBarProps) {
  */
 function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const gt = useGT();
-  const { search, filter } = props;
+  const { leadingAction, search, filter } = props;
   const searching = search?.active === true;
   const { colors } = useControlTheme();
   const tint = colors["--color-header-foreground"];
@@ -204,11 +210,21 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                 </View>
               </RNHostView>
             }
-            // Both slots always exist: Expo UI applies a child insert or removal a frame before the
-            // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
+            // All three slots always exist: Expo UI applies a child insert or removal a frame before
+            // the other children's new props, so changing the slot count drew the wrong glyph mid-switch.
             nativeActions={
               <>
                 {/* Not a Compose button: a disabled one would stay in the accessibility tree unnamed. */}
+                <Box
+                  contentAlignment="center"
+                  modifiers={[size(leadingAction !== undefined ? ACTION_SIZE : 0, ACTION_SIZE)]}
+                >
+                  <Icon
+                    source={WAVEFORM_ICON}
+                    size={leadingAction !== undefined ? 24 : 0}
+                    tint={leadingAction !== undefined ? tint : "transparent"}
+                  />
+                </Box>
                 <Box contentAlignment="center" modifiers={[size(ACTION_SIZE, ACTION_SIZE)]}>
                   <Icon source={SEARCH_ICON} size={24} tint={search ? tint : "transparent"} />
                 </Box>
@@ -222,6 +238,21 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
               </>
             }
           />
+          {leadingAction ? (
+            <Pressable
+              accessibilityLabel={leadingAction.accessibilityLabel}
+              accessibilityRole="button"
+              android_ripple={{ borderless: true, radius: 20 }}
+              onPress={leadingAction.onPress}
+              className="absolute"
+              style={{
+                right: ACTION_END_INSET + ACTION_SIZE * 2,
+                top: (height - ACTION_SIZE) / 2,
+                width: ACTION_SIZE,
+                height: ACTION_SIZE,
+              }}
+            />
+          ) : null}
           {search ? (
             <Pressable
               accessibilityLabel={search.accessibilityLabel}
