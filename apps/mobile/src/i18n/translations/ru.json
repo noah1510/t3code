@@ -8712,5 +8712,7 @@
   "26d15185f89eed73": "Show Hands-Free threads",
   "e55a3e8f0f7cc4d5": "Hide Hands-Free threads",
   "7d5f20dc8dc40dd1": "Voice-first assistant, model, languages, and input path",
-  "0623d3c975bc6425": "Open Hands-Free"
+  "0623d3c975bc6425": "Open Hands-Free",
+  "eb377e5958484972": "Hands-Free mode",
+  "b4d08c7f0205c8cd": "Voice-first assistant for cooking and driving. Adds a Hands-Free launch button on the Home screen and unlocks Settings → Voice → Hands-Free."
 }

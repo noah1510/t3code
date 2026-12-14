@@ -5,8 +5,11 @@ import { use, useEffect } from "react";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { Platform } from "react-native";
+import { Platform, Pressable } from "react-native";
 import { useGT, useMessages } from "gt-react-native";
+
+import { SymbolView } from "../../components/ui/AppSymbol";
+import { FabTopContext } from "./FabScrollContext";
 
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
@@ -197,6 +200,9 @@ export function HomeRouteScreen() {
     resolveHomeProjectFilterScope(projectScopes, projects, listOptions)?.key ?? null;
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
+  const fabTop = use(FabTopContext);
+  const handsFreeEnabled =
+    AsyncResult.isSuccess(preferencesResult) && preferencesResult.value.handsFreeEnabled === true;
   const handsFreePrefs = normalizeHandsFreePreferences(
     AsyncResult.isSuccess(preferencesResult) ? preferencesResult.value.handsFree : undefined,
   );
@@ -215,12 +221,14 @@ export function HomeRouteScreen() {
           environmentId: handsFreePrefs.environmentId,
           projectId: handsFreePrefs.projectId,
         },
-        hideHandsFreeProject: handsFreePrefs.hideProjectInThreadList && !searching,
+        hideHandsFreeProject:
+          handsFreeEnabled && handsFreePrefs.hideProjectInThreadList && !searching,
         explicitlyScopedToProject: selectedProjectKey !== null,
       }),
     [
       threads,
       projects,
+      handsFreeEnabled,
       handsFreePrefs.environmentId,
       handsFreePrefs.projectId,
       handsFreePrefs.hideProjectInThreadList,
@@ -255,7 +263,7 @@ export function HomeRouteScreen() {
       <WorkspaceListHeader
         accessibilityLabel={gt`T3 Code, Threads`}
         onOpenEnvironments={() => openSettings(navigation, "SettingsEnvironments")}
-        onOpenHandsFree={() => navigation.navigate("HandsFree")}
+        onOpenHandsFree={handsFreeEnabled ? () => navigation.navigate("HandsFree") : undefined}
         search={{
           value: searchQuery,
           onChangeText: setSearchQuery,
@@ -276,7 +284,7 @@ export function HomeRouteScreen() {
               ...(hasSelectableThreads && !effectiveSelection.active
                 ? { onSelectThreads: () => setSelection(enterThreadSelection()) }
                 : {}),
-              ...(hasHandsFreeProject
+              ...(handsFreeEnabled && hasHandsFreeProject
                 ? {
                     handsFreeToggle: {
                       hidden: handsFreePrefs.hideProjectInThreadList,
@@ -348,6 +356,30 @@ export function HomeRouteScreen() {
         threads={visibleThreads}
         visible={visible}
       />
+
+      {Platform.OS === "android" &&
+      handsFreeEnabled &&
+      catalogState.hasConnections &&
+      fabTop !== undefined &&
+      !effectiveSelection.active &&
+      !searching ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={gt`Start Hands-Free`}
+          android_ripple={{ color: "rgba(127,127,127,0.2)" }}
+          onPress={() => navigation.navigate("HandsFree")}
+          className="absolute items-center justify-center rounded-2xl border border-border bg-grouped-card"
+          style={{
+            right: 16,
+            bottom: fabTop + 12,
+            width: 48,
+            height: 48,
+            elevation: 3,
+          }}
+        >
+          <SymbolView name="waveform" size={22} tintColorClassName="accent-primary-text" />
+        </Pressable>
+      ) : null}
     </>
   );
 }

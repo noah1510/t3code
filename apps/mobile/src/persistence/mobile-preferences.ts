@@ -189,6 +189,8 @@ export interface Preferences {
   readonly rawAudioEnabled?: boolean;
   /** Transcription language preference: ISO-639-1 / BCP-47 tag or "auto". Unset means "auto". */
   readonly speechLanguage?: SpeechLanguage;
+  /** Labs flag gating Hands-Free Mode entry points and settings. */
+  readonly handsFreeEnabled?: boolean;
   readonly handsFree?: HandsFreePreferences;
   readonly projectGroupingEnabled?: boolean;
   readonly projectGroupingMode?: SidebarProjectGroupingMode;
@@ -316,6 +318,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     dictationEnabled?: boolean;
     rawAudioEnabled?: boolean;
     speechLanguage?: SpeechLanguage;
+    handsFreeEnabled?: boolean;
     handsFree?: HandsFreePreferences;
     projectGroupingEnabled?: boolean;
     projectGroupingMode?: SidebarProjectGroupingMode;
@@ -499,6 +502,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (isSpeechLanguage(parsed.speechLanguage)) {
     preferences.speechLanguage = parsed.speechLanguage;
+  }
+  if (typeof parsed.handsFreeEnabled === "boolean") {
+    preferences.handsFreeEnabled = parsed.handsFreeEnabled;
   }
   const handsFree = sanitizeHandsFreePreferences(parsed.handsFree);
   if (handsFree !== undefined) {

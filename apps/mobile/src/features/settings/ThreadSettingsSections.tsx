@@ -42,6 +42,8 @@ export function SettingsLabsRouteScreen() {
   const preferences = useAtomValue(mobilePreferencesAtom);
   const boringSidebarEnabled =
     AsyncResult.isSuccess(preferences) && preferences.value.boringSidebarEnabled === true;
+  const handsFreeEnabled =
+    AsyncResult.isSuccess(preferences) && preferences.value.handsFreeEnabled === true;
 
   // Preference load errors resolve to empty preferences, so this only waits out the first read.
   if (!AsyncResult.isSuccess(preferences))
@@ -85,6 +87,28 @@ export function SettingsLabsRouteScreen() {
           </SettingsSection>
           <Text className="px-2 text-sm text-foreground-muted">
             {gt`Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.`}
+          </Text>
+        </View>
+        <View className="gap-3">
+          <SettingsSection title={gt`Hands-Free`}>
+            <SettingsSwitchRow
+              icon="waveform"
+              label={gt`Hands-Free mode`}
+              value={handsFreeEnabled}
+              onValueChange={(value) => {
+                void savePreferences({ handsFreeEnabled: value });
+              }}
+            />
+            {handsFreeEnabled ? (
+              <SettingsRow
+                icon="slider.horizontal.3"
+                label={gt`Hands-Free settings`}
+                onPress={() => navigation.navigate("SettingsVoiceHandsFree")}
+              />
+            ) : null}
+          </SettingsSection>
+          <Text className="px-2 text-sm text-foreground-muted">
+            {gt`Voice-first assistant for cooking and driving. Adds a Hands-Free launch button on the Home screen and unlocks Settings → Voice → Hands-Free.`}
           </Text>
         </View>
         {Platform.OS === "android" ? (

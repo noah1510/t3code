@@ -1,6 +1,7 @@
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
+import { mobilePreferencesAtom } from "../../state/preferences";
 import { useState } from "react";
 import { View } from "react-native";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -59,6 +60,9 @@ export function ThreadHeader(props: {
   const gt = useGT();
   const m = useMessages();
   const navigation = useNavigation();
+  const preferencesResult = useAtomValue(mobilePreferencesAtom);
+  const handsFreeEnabled =
+    AsyncResult.isSuccess(preferencesResult) && preferencesResult.value.handsFreeEnabled === true;
   const goBack = useWorkspaceBackNavigation();
   const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
@@ -140,7 +144,7 @@ export function ThreadHeader(props: {
       onPress: filesVisible ? toggleAuxiliaryPane : props.onOpenFilesInspector,
     });
   }
-  if (thread) {
+  if (thread && handsFreeEnabled) {
     actions.push({
       accessibilityLabel: gt`Hands-Free`,
       icon: "waveform",

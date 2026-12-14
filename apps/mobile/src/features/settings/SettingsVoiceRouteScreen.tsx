@@ -384,14 +384,16 @@ export function SettingsVoiceRouteScreen() {
             />
           </SettingsSection>
         ) : null}
-        <SettingsSection>
-          <ListRow
-            icon="waveform"
-            label={gt`Hands-Free`}
-            description={gt`Voice-first assistant, model, languages, and input path`}
-            onPress={() => navigation.navigate("SettingsVoiceHandsFree")}
-          />
-        </SettingsSection>
+        {AsyncResult.isSuccess(preferences) && preferences.value.handsFreeEnabled === true ? (
+          <SettingsSection>
+            <ListRow
+              icon="waveform"
+              label={gt`Hands-Free`}
+              description={gt`Voice-first assistant, model, languages, and input path`}
+              onPress={() => navigation.navigate("SettingsVoiceHandsFree")}
+            />
+          </SettingsSection>
+        ) : null}
         <SettingsSection>
           <ListRow
             icon="slider.horizontal.3"
