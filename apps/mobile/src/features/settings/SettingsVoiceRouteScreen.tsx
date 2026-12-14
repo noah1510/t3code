@@ -386,6 +386,14 @@ export function SettingsVoiceRouteScreen() {
         ) : null}
         <SettingsSection>
           <ListRow
+            icon="waveform"
+            label={gt`Hands-Free`}
+            description={gt`Voice-first assistant, model, languages, and input path`}
+            onPress={() => navigation.navigate("SettingsVoiceHandsFree")}
+          />
+        </SettingsSection>
+        <SettingsSection>
+          <ListRow
             icon="slider.horizontal.3"
             label={gt`Advanced`}
             description={gt`Models, cloud providers, microphones, and read aloud`}

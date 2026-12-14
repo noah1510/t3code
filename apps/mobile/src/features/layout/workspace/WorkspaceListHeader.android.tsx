@@ -95,6 +95,17 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
           search.onActiveChange?.(true);
         },
       }}
+      actions={
+        connectionState.hasConnections && props.onOpenHandsFree
+          ? [
+              {
+                accessibilityLabel: gt`Hands-Free`,
+                icon: "waveform",
+                onPress: props.onOpenHandsFree,
+              },
+            ]
+          : undefined
+      }
       menus={
         connectionState.hasConnections
           ? [

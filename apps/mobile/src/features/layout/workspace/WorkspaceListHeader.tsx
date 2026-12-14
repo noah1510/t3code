@@ -52,6 +52,7 @@ function SidebarColumnHeader(
       items: props.filter.items,
     },
     onOpenSettings: props.onOpenSettings,
+    onOpenHandsFree: props.onOpenHandsFree,
     resolve: m,
   });
 

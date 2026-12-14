@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/android-native
+      - feat/android-hands-free-phase1
   workflow_dispatch:
 
 permissions:
