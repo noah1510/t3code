@@ -8424,6 +8424,37 @@
   "0056d55369b17fde": "Vorhandene Projekte",
   "68ac331821186bde": ["Unterstützt direktes ", ["protocol"], "-Audio"],
   "da68cab2b2295801": "Wie App-Sprache",
+  "4ca2baf7556ee2af": "Wartet auf Eingabe",
+  "9c877e55be9d9d46": "Sprechen",
+  "91c1ef8929f3d9d0": "Senden",
+  "39e47645ab0355c7": "Stopp",
+  "5d8485d424747831": [
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " wartend"],
+        "other": [["waiting"], " wartend"]
+      }
+    ]
+  ],
+  "09721c17c6e31932": [
+    [
+      "active",
+      "plural",
+      {
+        "one": [["active"], " aktiv"],
+        "other": [["active"], " aktiv"]
+      }
+    ]
+  ],
+  "b9a76837f247181c": "Keine aktiven Threads",
+  "94bafb896c0f3d8d": "Hands-Free ist aus",
+  "047e3a8159f00eeb": "Aktiviere Hands-Free auf dem Handy unter Einstellungen → Labs.",
+  "ee0cd9070175a060": "Hands-Free wird gestartet",
+  "d23d13d3e69b0b25": "Verbinde mit T3 Code auf dem Handy…",
+  "f8891cfd94ed63c1": "Hands-Free-Sitzung",
+  "6d0fd68177e8cd91": ["Fokus: ", ["title"]],
   "f2f0afb44094723b": "Neues Thema gestartet.",
   "dba70228dc697623": "Für den Hands-Free-Modus wird Mikrofonzugriff benötigt.",
   "767d3d11bf728ba2": "Mikrofonaufnahme konnte nicht gestartet werden.",

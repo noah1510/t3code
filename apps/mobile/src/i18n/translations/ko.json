@@ -7544,6 +7544,37 @@
   "0056d55369b17fde": "Existing projects",
   "68ac331821186bde": ["Supports direct ", ["protocol"], " audio"],
   "da68cab2b2295801": "Match app language",
+  "4ca2baf7556ee2af": "Waiting for input",
+  "9c877e55be9d9d46": "Speak",
+  "91c1ef8929f3d9d0": "Send",
+  "39e47645ab0355c7": "Stop",
+  "5d8485d424747831": [
+    [
+      "waiting",
+      "plural",
+      {
+        "one": [["waiting"], " waiting"],
+        "other": [["waiting"], " waiting"]
+      }
+    ]
+  ],
+  "09721c17c6e31932": [
+    [
+      "active",
+      "plural",
+      {
+        "one": [["active"], " active"],
+        "other": [["active"], " active"]
+      }
+    ]
+  ],
+  "b9a76837f247181c": "No active threads",
+  "94bafb896c0f3d8d": "Hands-Free is off",
+  "047e3a8159f00eeb": "Enable Hands-Free in Settings → Labs on your phone.",
+  "ee0cd9070175a060": "Starting Hands-Free",
+  "d23d13d3e69b0b25": "Connecting to T3 Code on your phone…",
+  "f8891cfd94ed63c1": "Hands-Free session",
+  "6d0fd68177e8cd91": ["Focused ", ["title"]],
   "f2f0afb44094723b": "Started a fresh topic.",
   "dba70228dc697623": "Microphone permission is required for Hands-Free mode.",
   "767d3d11bf728ba2": "Could not start microphone recording.",
