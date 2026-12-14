@@ -8,8 +8,13 @@ import {
   type OrchestrationV2ThreadProjection,
   type ServerConfig,
 } from "@t3tools/contracts";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
+import {
+  buildAndroidAutoSnapshot,
+  dispatchHandsFreeCarCommand,
+  shouldRunHandsFreeForegroundService,
+} from "./handsFreeAndroidAutoSnapshot";
 import {
   buildHandsFreeContextPayload,
   evaluateHandsFreeContextReset,
@@ -202,6 +207,46 @@ describe("HandsFreeStateMachine", () => {
     expect(state.pendingProjectSwitch).toBe(false);
     // Focus stays preserved for the fresh thread unless clearFocus is requested.
     expect(state.activeProject).toBe("EvenBetterArcheology");
+  });
+
+  it("updates activeThread and marks project switch via SET_ACTIVE_THREAD", () => {
+    let state = createInitialHandsFreeState();
+    state = reduceHandsFreeState(state, { type: "START_LISTENING" });
+    state = reduceHandsFreeState(state, { type: "INPUT_CAPTURED" });
+    state = reduceHandsFreeState(state, { type: "SUBMIT_TO_ASSISTANT" });
+    state = reduceHandsFreeState(state, {
+      type: "REPLY_READY",
+      spokenText: "Turn 1",
+      threadId: thrHf,
+      usedTokens: 5_000,
+      nowMs: 1_000,
+      touchedThread: {
+        environmentId: envId,
+        threadId: thr1,
+        projectId: projA,
+        project: "t3code",
+        title: "Auth Fix",
+        status: "running",
+      },
+    });
+    expect(state.pendingProjectSwitch).toBe(false);
+
+    state = reduceHandsFreeState(state, {
+      type: "SET_ACTIVE_THREAD",
+      thread: {
+        environmentId: envId,
+        threadId: thr2,
+        projectId: projB,
+        project: "EvenBetterArcheology",
+        title: "Loot table",
+        status: "needs_input",
+      },
+      subtitle: "Focused Loot table",
+    });
+    expect(state.activeThread?.threadId).toBe(thr2);
+    expect(state.activeProject).toBe("EvenBetterArcheology");
+    expect(state.pendingProjectSwitch).toBe(true);
+    expect(state.subtitle).toBe("Focused Loot table");
   });
 });
 
@@ -465,6 +510,250 @@ describe("HandsFreeVad", () => {
     expect(
       vad.pushSample({ durationMillis: 8_000, metering: -52, mode: "auto_listen" }).decision,
     ).toBe("no_speech_timeout");
+  });
+
+  it("handles steady highway roar without false triggers and ends speech cleanly after speaking", () => {
+    const vad = new HandsFreeVad();
+    // 1.2s of steady highway road noise (~ -24 dB with slight jitter)
+    for (let t = 80; t <= 1_200; t += 80) {
+      const roadDb = -24 + ((t / 80) % 2 === 0 ? 0.8 : -0.8);
+      expect(
+        vad.pushSample({ durationMillis: t, metering: roadDb, mode: "listening" }).decision,
+      ).toBe("continue");
+    }
+    expect(vad.hasDetectedSpeech).toBe(false);
+    expect(vad.noiseFloor).toBeGreaterThan(0.2);
+
+    // Driver speaks loudly over road noise (-8 dB) with a brief syllable dip (-16 dB) held by hysteresis
+    const speechProfile = [-9, -8, -10, -16, -9, -8];
+    let t = 1_280;
+    for (const db of speechProfile) {
+      expect(vad.pushSample({ durationMillis: t, metering: db, mode: "listening" }).decision).toBe(
+        "continue",
+      );
+      t += 80;
+    }
+    expect(vad.hasDetectedSpeech).toBe(true);
+
+    // Driver stops speaking while highway roar (-24 dB) continues -> end_of_speech after ~1.6s
+    let ended = false;
+    for (let i = 0; i < 25; i += 1) {
+      const roadDb = -24 + (i % 2 === 0 ? 0.5 : -0.5);
+      const res = vad.pushSample({ durationMillis: t, metering: roadDb, mode: "listening" });
+      if (res.decision === "end_of_speech") {
+        ended = true;
+        break;
+      }
+      t += 80;
+    }
+    expect(ended).toBe(true);
+  });
+
+  it("rejects isolated road bumps and wind gusts instead of confirming speech", () => {
+    const vad = new HandsFreeVad();
+    let t = 80;
+    // Calibrate on city driving (-32 dB)
+    for (let i = 0; i < 4; i += 1) {
+      vad.pushSample({ durationMillis: t, metering: -32, mode: "auto_listen" });
+      t += 80;
+    }
+    // Five isolated 80ms road bumps separated by 1s of road noise
+    for (let bump = 0; bump < 5; bump += 1) {
+      vad.pushSample({ durationMillis: t, metering: -10, mode: "auto_listen" });
+      t += 80;
+      for (let quiet = 0; quiet < 12; quiet += 1) {
+        vad.pushSample({ durationMillis: t, metering: -32, mode: "auto_listen" });
+        t += 80;
+      }
+    }
+    expect(vad.hasDetectedSpeech).toBe(false);
+    const timeoutRes = vad.pushSample({
+      durationMillis: 8_080,
+      metering: -32,
+      mode: "auto_listen",
+    });
+    expect(timeoutRes.decision).toBe("no_speech_timeout");
+  });
+
+  it("adapts to rising highway noise after speaking at a quiet stop so recording does not hang", () => {
+    const vad = new HandsFreeVad();
+    let t = 80;
+    // Quiet stop at traffic light (-48 dB)
+    for (let i = 0; i < 4; i += 1) {
+      vad.pushSample({ durationMillis: t, metering: -48, mode: "listening" });
+      t += 80;
+    }
+    // Driver speaks (-10 dB) for 400ms
+    for (let i = 0; i < 5; i += 1) {
+      vad.pushSample({ durationMillis: t, metering: -10, mode: "listening" });
+      t += 80;
+    }
+    expect(vad.hasDetectedSpeech).toBe(true);
+
+    // Car accelerates onto highway (-22 dB steady roar, higher than initial -48 dB threshold!)
+    let decision: string = "continue";
+    for (let i = 0; i < 50; i += 1) {
+      const roadDb = -22 + (i % 2 === 0 ? 0.5 : -0.5);
+      const res = vad.pushSample({ durationMillis: t, metering: roadDb, mode: "listening" });
+      decision = res.decision;
+      if (decision !== "continue") break;
+      t += 80;
+    }
+    expect(decision).toBe("end_of_speech");
+  });
+});
+
+describe("Android Auto snapshot, foreground service policy, and command bridge", () => {
+  it("builds a prioritized, max-6 Android Auto snapshot excluding Hands-Free and subagent threads", () => {
+    const projects = [
+      { id: hfProjectId, environmentId: envId, title: HANDS_FREE_PROJECT_NAME },
+      { id: projA, environmentId: envId, title: "t3code" },
+      { id: projB, environmentId: envId, title: "EvenBetterArcheology" },
+    ] as unknown as Parameters<typeof buildAndroidAutoSnapshot>[0]["projects"];
+
+    const makeShell = (
+      id: string,
+      projectId: ProjectId,
+      title: string,
+      opts: {
+        running?: boolean;
+        needsInput?: boolean;
+        failed?: boolean;
+        updatedAt?: string;
+        subagent?: boolean;
+      } = {},
+    ) => ({
+      id: ThreadId.make(id),
+      environmentId: envId,
+      projectId,
+      title,
+      updatedAt: opts.updatedAt ?? "2026-12-14T20:00:00.000Z",
+      archivedAt: null,
+      settledAt: null,
+      hasPendingApprovals: false,
+      hasPendingUserInput: opts.needsInput ?? false,
+      runtime: { status: opts.running ? "running" : opts.failed ? "failed" : "idle" },
+      latestRun: { status: opts.failed ? "failed" : "completed" },
+      lineage: { relationshipToParent: opts.subagent ? "subagent" : null },
+    });
+
+    const threads = [
+      makeShell("thr_hf_1", hfProjectId, "Hands-Free", { running: true }),
+      makeShell("thr_sub", projA, "Subagent worker", { running: true, subagent: true }),
+      makeShell("thr_done_old", projA, "Old completed", {
+        updatedAt: "2026-12-14T18:00:00.000Z",
+      }),
+      makeShell("thr_run_1", projA, "Running worker", {
+        running: true,
+        updatedAt: "2026-12-14T19:00:00.000Z",
+      }),
+      makeShell("thr_wait_1", projB, "Waiting worker", {
+        needsInput: true,
+        updatedAt: "2026-12-14T19:30:00.000Z",
+      }),
+      makeShell("thr_fail_1", projA, "Failed build", {
+        failed: true,
+        updatedAt: "2026-12-14T19:20:00.000Z",
+      }),
+      makeShell("thr_done_1", projA, "Recent 1", { updatedAt: "2026-12-14T20:10:00.000Z" }),
+      makeShell("thr_done_2", projA, "Recent 2", { updatedAt: "2026-12-14T20:09:00.000Z" }),
+      makeShell("thr_done_3", projA, "Recent 3", { updatedAt: "2026-12-14T20:08:00.000Z" }),
+    ] as unknown as Parameters<typeof buildAndroidAutoSnapshot>[0]["threads"];
+
+    const state = reduceHandsFreeState(createInitialHandsFreeState(), {
+      type: "SET_ACTIVE_THREAD",
+      thread: {
+        environmentId: envId,
+        threadId: ThreadId.make("thr_run_1"),
+        projectId: projA,
+        project: "t3code",
+        title: "Running worker",
+        status: "running",
+      },
+      subtitle: "All unit tests passed.",
+    });
+
+    const snapshot = buildAndroidAutoSnapshot({
+      enabled: true,
+      connected: true,
+      state,
+      threads,
+      projects,
+      handsFreeProjectMatcher: { environmentId: envId, projectId: hfProjectId },
+    });
+
+    expect(snapshot.enabled).toBe(true);
+    expect(snapshot.connected).toBe(true);
+    expect(snapshot.headerTitle).toBe("t3code · 1 waiting");
+    expect(snapshot.phaseLabel).toBe("Ready");
+    expect(snapshot.labels.primaryAction).toBe("Speak");
+    expect(snapshot.threads).toHaveLength(6);
+    expect(snapshot.threads.map((item) => item.threadId)).toEqual([
+      "thr_wait_1",
+      "thr_run_1",
+      "thr_fail_1",
+      "thr_done_1",
+      "thr_done_2",
+      "thr_done_3",
+    ]);
+    expect(snapshot.threads[1]?.isFocused).toBe(true);
+  });
+
+  it("gates foreground service and car commands behind the Labs handsFreeEnabled flag", () => {
+    expect(
+      shouldRunHandsFreeForegroundService({
+        handsFreeEnabled: false,
+        phoneSurfaceAttached: true,
+        carConnected: true,
+        phase: "listening",
+      }),
+    ).toBe(false);
+    expect(
+      shouldRunHandsFreeForegroundService({
+        handsFreeEnabled: true,
+        phoneSurfaceAttached: false,
+        carConnected: true,
+        phase: "ready",
+      }),
+    ).toBe(true);
+    expect(
+      shouldRunHandsFreeForegroundService({
+        handsFreeEnabled: true,
+        phoneSurfaceAttached: false,
+        carConnected: false,
+        phase: "ready",
+      }),
+    ).toBe(false);
+
+    const handlers = {
+      isEnabled: vi.fn(() => false),
+      onPrimaryTap: vi.fn(),
+      onToggleMute: vi.fn(),
+      onResetTopic: vi.fn(),
+      onSelectThread: vi.fn(),
+      onCancel: vi.fn(),
+      onEndSession: vi.fn(),
+      onRepublish: vi.fn(),
+    };
+
+    expect(dispatchHandsFreeCarCommand({ command: "primary_tap" }, handlers)).toBe(false);
+    expect(handlers.onPrimaryTap).not.toHaveBeenCalled();
+    expect(handlers.onRepublish).toHaveBeenCalledTimes(1);
+
+    handlers.isEnabled.mockReturnValue(true);
+    expect(dispatchHandsFreeCarCommand({ command: "primary_tap" }, handlers)).toBe(true);
+    expect(dispatchHandsFreeCarCommand({ command: "toggle_mute" }, handlers)).toBe(true);
+    expect(dispatchHandsFreeCarCommand({ command: "reset_topic" }, handlers)).toBe(true);
+    expect(
+      dispatchHandsFreeCarCommand(
+        { command: "select_thread", environmentId: "env_local", threadId: "thr_1" },
+        handlers,
+      ),
+    ).toBe(true);
+    expect(handlers.onPrimaryTap).toHaveBeenCalledTimes(1);
+    expect(handlers.onToggleMute).toHaveBeenCalledTimes(1);
+    expect(handlers.onResetTopic).toHaveBeenCalledTimes(1);
+    expect(handlers.onSelectThread).toHaveBeenCalledWith("env_local", "thr_1");
   });
 });
 

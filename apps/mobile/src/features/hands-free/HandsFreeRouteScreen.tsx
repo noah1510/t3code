@@ -1,9 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { part, plural, useGT } from "gt-react-native";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { BackHandler, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,13 +13,14 @@ import { useProjects } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
 import { mobilePreferencesAtom } from "../../state/preferences";
 import { environmentThreadShells } from "../../state/threads";
-import {
-  computeHandsFreeHeaderCounts,
-  normalizeShellThreadStatus,
-  type HandsFreeActiveThreadRef,
-} from "./handsFreeContext";
+import { computeHandsFreeHeaderCounts } from "./handsFreeContext";
 import { HANDS_FREE_PROJECT_NAME } from "./handsFreeProject";
-import { HandsFreeSession } from "./handsFreeSession";
+import {
+  attachHandsFreePhoneSurface,
+  endHandsFreeSession,
+  getSharedHandsFreeSession,
+  isAndroidAutoCarConnected,
+} from "./handsFreeRuntime";
 import { normalizeHandsFreePreferences } from "./handsFreeSettings";
 import type { HandsFreePhase } from "./handsFreeStateMachine";
 
@@ -86,57 +86,36 @@ export function HandsFreeRouteScreen({
     AsyncResult.isSuccess(preferencesResult) ? preferencesResult.value.handsFree : undefined,
   );
 
-  const [session] = useState(() => {
-    const rawEnvId = route.params?.environmentId;
-    const rawThreadId = route.params?.threadId;
-    let initialActiveThread: HandsFreeActiveThreadRef | null = null;
-    if (rawEnvId && rawThreadId) {
-      const envId = EnvironmentId.make(rawEnvId);
-      const tid = ThreadId.make(rawThreadId);
-      const shell = shells.find((entry) => entry.environmentId === envId && entry.id === tid);
-      if (shell) {
-        const project = projects.find(
-          (entry) => entry.environmentId === envId && entry.id === shell.projectId,
-        );
-        const { status } = normalizeShellThreadStatus(shell);
-        initialActiveThread = {
-          environmentId: envId,
-          threadId: tid,
-          projectId: shell.projectId,
-          project: project?.title ?? String(shell.projectId),
-          title: shell.title,
-          status,
-        };
-      }
-    }
-    return new HandsFreeSession({
-      initialActiveThread,
-      onExit: () => {
-        if (navigation.canGoBack()) navigation.goBack();
-      },
-    });
-  });
+  const session = getSharedHandsFreeSession();
+  const initialEnvironmentId = route.params?.environmentId;
+  const initialThreadId = route.params?.threadId;
 
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const audioLevel = useSyncExternalStore(session.subscribeAudioLevel, session.getAudioLevel);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- activates keep-awake and cleans up native audio/recording ownership on unmount
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- binds the phone screen to the shared HandsFreeRuntime once per mount (keep-awake, foreground service, and optional initial thread focus)
   useEffect(() => {
-    session.activate();
-    return () => {
-      void session.dispose();
-    };
-  }, [session]);
+    return attachHandsFreePhoneSurface({
+      initialEnvironmentId,
+      initialThreadId,
+      onExit: () => {
+        if (navigation.canGoBack()) navigation.goBack();
+      },
+    });
+  }, [initialEnvironmentId, initialThreadId, navigation]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- disposes audio session cleanly on Android hardware back
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- leaves Hands-Free cleanly on Android hardware back without tearing down an active Android Auto session
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      void session.dispose();
-      if (navigation.canGoBack()) navigation.goBack();
+      if (!isAndroidAutoCarConnected()) {
+        void endHandsFreeSession();
+      } else if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
       return true;
     });
     return () => subscription.remove();
-  }, [navigation, session]);
+  }, [navigation]);
 
   const targetEnv =
     environments.find((env) => env.environmentId === prefs.environmentId) ??
@@ -195,8 +174,7 @@ export function HandsFreeRouteScreen({
       : gt`${plural({ active: counts.activeCount }, { one: part`${{ active: counts.activeCount }} active`, other: part`${{ active: counts.activeCount }} active` })} · ${plural({ ready: counts.completedCount }, { one: part`${{ ready: counts.completedCount }} ready`, other: part`${{ ready: counts.completedCount }} ready` })}`;
 
   const handleEnd = () => {
-    void session.dispose();
-    if (navigation.canGoBack()) navigation.goBack();
+    void endHandsFreeSession();
   };
 
   return (

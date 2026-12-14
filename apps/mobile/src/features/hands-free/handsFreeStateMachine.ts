@@ -68,6 +68,11 @@ export type HandsFreeEvent =
   | { readonly type: "FAIL"; readonly error: string }
   | { readonly type: "TOGGLE_MUTE" }
   | { readonly type: "SET_AUTO_LISTEN"; readonly enabled: boolean }
+  | {
+      readonly type: "SET_ACTIVE_THREAD";
+      readonly thread: HandsFreeActiveThreadRef | null;
+      readonly subtitle?: string;
+    }
   | { readonly type: "RESET_THREAD"; readonly clearFocus?: boolean; readonly subtitle?: string };
 
 export function reduceHandsFreeState(state: HandsFreeState, event: HandsFreeEvent): HandsFreeState {
@@ -210,6 +215,22 @@ export function reduceHandsFreeState(state: HandsFreeState, event: HandsFreeEven
       return {
         ...state,
         autoListenEnabled: event.enabled,
+      };
+    }
+
+    case "SET_ACTIVE_THREAD": {
+      const nextProject = event.thread?.project ?? null;
+      const projectSwitched =
+        state.currentThreadId !== null &&
+        state.activeProject !== null &&
+        nextProject !== null &&
+        state.activeProject !== nextProject;
+      return {
+        ...state,
+        activeThread: event.thread,
+        activeProject: nextProject,
+        pendingProjectSwitch: state.pendingProjectSwitch || projectSwitched,
+        ...(event.subtitle !== undefined ? { subtitle: event.subtitle } : {}),
       };
     }
 
