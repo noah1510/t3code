@@ -279,6 +279,86 @@ class HandsFreeAndroidAutoTest {
   }
 
   @Test
+  fun mediaBrowserServiceExposesControlsAndThreadsAndDispatchesCommands() {
+    val dispatched = mutableListOf<Pair<String, Map<String, Any?>>>()
+    HandsFreeCarBridge.setCommandListener { cmd, payload -> dispatched.add(cmd to payload) }
+    HandsFreeCarBridge.setJsAttached(true)
+    HandsFreeCarBridge.updateSnapshot(
+      HandsFreeCarSnapshot.fromMap(
+        mapOf(
+          "enabled" to true,
+          "connected" to true,
+          "phase" to "ready",
+          "phaseLabel" to "Ready",
+          "headerTitle" to "t3code · 1 active",
+          "focusLabel" to "t3code · Auth Fix",
+          "subtitle" to "Ready for your voice",
+          "statusSummary" to "1 active · 0 ready",
+          "muted" to false,
+          "threads" to listOf(
+            mapOf(
+              "environmentId" to "env_1",
+              "threadId" to "thr_1",
+              "projectId" to "proj_1",
+              "project" to "t3code",
+              "title" to "Auth Fix",
+              "status" to "running",
+              "statusLabel" to "Working",
+              "isFocused" to true,
+            ),
+          ),
+        ),
+      ),
+    )
+
+    val controller = Robolectric.buildService(HandsFreeMediaBrowserService::class.java)
+    val service = controller.create().get()
+    assertNotNull(service.sessionToken)
+
+    val root = service.onGetRoot("com.google.android.projection.gearhead", 1000, null)
+    assertEquals(HandsFreeMediaBrowserService.ROOT_ID, root.rootId)
+    assertTrue(HandsFreeCarBridge.isCarConnected())
+
+    val rootTabs = HandsFreeMediaBrowserService.buildChildrenForParent(
+      HandsFreeMediaBrowserService.ROOT_ID,
+      HandsFreeCarBridge.getSnapshot(),
+      true,
+    )
+    assertEquals(2, rootTabs.size)
+
+    val controls = HandsFreeMediaBrowserService.buildChildrenForParent(
+      HandsFreeMediaBrowserService.TAB_CONTROLS,
+      HandsFreeCarBridge.getSnapshot(),
+      true,
+    )
+    assertEquals(3, controls.size)
+
+    val threads = HandsFreeMediaBrowserService.buildChildrenForParent(
+      HandsFreeMediaBrowserService.TAB_THREADS,
+      HandsFreeCarBridge.getSnapshot(),
+      true,
+    )
+    assertEquals(1, threads.size)
+
+    service.handlePlayFromMediaId(HandsFreeMediaBrowserService.ITEM_SPEAK)
+    service.handleCustomAction(HandsFreeMediaBrowserService.CUSTOM_ACTION_TOGGLE_MUTE)
+    service.handleCustomAction(HandsFreeMediaBrowserService.CUSTOM_ACTION_RESET_TOPIC)
+    service.handlePlayFromMediaId(
+      HandsFreeMediaBrowserService.buildThreadMediaId("env_1", "thr_1"),
+    )
+
+    assertEquals(
+      listOf("primary_tap", "toggle_mute", "reset_topic", "select_thread"),
+      dispatched.map { it.first },
+    )
+    assertEquals("env_1", dispatched.last().second["environmentId"])
+    assertEquals("thr_1", dispatched.last().second["threadId"])
+
+    controller.destroy()
+    assertFalse(HandsFreeCarBridge.isCarConnected())
+  }
+
+  @Test
   fun audioRouterReturnsImmediatelyWhenNoBluetoothScoDeviceIsConnected() {
     val context = RuntimeEnvironment.getApplication()
     val router = HandsFreeAudioRouter()

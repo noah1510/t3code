@@ -4,6 +4,7 @@ const { withAndroidManifest, withDangerousMod } = require("expo/config-plugins")
 
 const AUTOMOTIVE_APP_DESC = `<?xml version="1.0" encoding="utf-8"?>
 <automotiveApp>
+  <uses name="media" />
   <uses name="template" />
 </automotiveApp>
 `;
@@ -17,6 +18,7 @@ const REQUIRED_PERMISSIONS = [
 ];
 
 const CAR_APP_SERVICE_NAME = "expo.modules.t3androidauto.HandsFreeCarAppService";
+const MEDIA_BROWSER_SERVICE_NAME = "expo.modules.t3androidauto.HandsFreeMediaBrowserService";
 const FOREGROUND_SERVICE_NAME = "expo.modules.t3androidauto.HandsFreeForegroundService";
 
 function ensurePermission(manifest, permissionName) {
@@ -87,6 +89,19 @@ function withAndroidAutoManifest(config) {
         {
           action: [{ $: { "android:name": "androidx.car.app.CarAppService" } }],
           category: [{ $: { "android:name": "androidx.car.app.category.IOT" } }],
+        },
+      ],
+    });
+
+    upsertService(application, MEDIA_BROWSER_SERVICE_NAME, {
+      $: {
+        "android:name": MEDIA_BROWSER_SERVICE_NAME,
+        "android:exported": "true",
+        "android:label": "@string/app_name",
+      },
+      "intent-filter": [
+        {
+          action: [{ $: { "android:name": "android.media.browse.MediaBrowserService" } }],
         },
       ],
     });

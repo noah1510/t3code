@@ -3,6 +3,7 @@
 -keep class expo.modules.t3androidauto.HandsFreeCarSession { *; }
 -keep class expo.modules.t3androidauto.HandsFreeCarScreen { *; }
 -keep class expo.modules.t3androidauto.HandsFreeThreadsScreen { *; }
+-keep class expo.modules.t3androidauto.HandsFreeMediaBrowserService { *; }
 -keep class expo.modules.t3androidauto.HandsFreeForegroundService { *; }
 -keep class expo.modules.t3androidauto.T3AndroidAutoModule { *; }
 -keep class androidx.car.app.** { *; }

@@ -24,6 +24,15 @@
     </service>
 
     <service
+      android:name="expo.modules.t3androidauto.HandsFreeMediaBrowserService"
+      android:exported="true"
+      android:label="@string/app_name">
+      <intent-filter>
+        <action android:name="android.media.browse.MediaBrowserService" />
+      </intent-filter>
+    </service>
+
+    <service
       android:name="expo.modules.t3androidauto.HandsFreeForegroundService"
       android:exported="false"
       android:stopWithTask="false"
