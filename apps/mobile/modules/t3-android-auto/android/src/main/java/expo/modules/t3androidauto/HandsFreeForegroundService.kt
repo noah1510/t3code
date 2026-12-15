@@ -210,7 +210,8 @@ class HandsFreeForegroundService : Service() {
     if (contentIntent != null) {
       builder.setContentIntent(contentIntent)
     }
-    mediaSession?.sessionToken?.let { token ->
+    val sessionToken = HandsFreeMediaBrowserService.activeSessionToken() ?: mediaSession?.sessionToken
+    sessionToken?.let { token ->
       builder.setStyle(
         MediaNotificationCompat.MediaStyle()
           .setMediaSession(token)
