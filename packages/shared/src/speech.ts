@@ -132,6 +132,85 @@ export function effectiveSpeechLanguage(
   return model.languages.find((language) => language === "en") ?? model.languages[0] ?? "auto";
 }
 
+/** Normalizes a locale tag such as `"de_DE"` to BCP-47 `"de-DE"`. */
+export function normalizeSpeechLocaleTag(tag: string): string {
+  return tag.trim().replace(/_/g, "-");
+}
+
+/** Extracts the lowercase primary language subtag (e.g. `"de-DE"` -> `"de"`). */
+export function baseSpeechLanguageCode(tag: string): string {
+  const normalized = normalizeSpeechLocaleTag(tag);
+  if (!normalized || normalized.toLowerCase() === "auto") return "auto";
+  return normalized.split("-")[0]!.toLowerCase();
+}
+
+/**
+ * Resolves a language preference (ISO-639-1 or BCP-47) against a model's supported codes,
+ * matching an exact tag first and falling back to its base language (e.g. `"de-DE"` -> `"de"`).
+ */
+export function resolveModelSpeechLanguage(
+  model: { readonly languages: readonly string[]; readonly supportsLanguageDetection: boolean },
+  preference: string,
+): string {
+  const normalized = normalizeSpeechLocaleTag(preference);
+  if (!normalized || normalized.toLowerCase() === "auto") {
+    return effectiveSpeechLanguage(model, "auto");
+  }
+  const exact = model.languages.find((code) => code.toLowerCase() === normalized.toLowerCase());
+  if (exact) return effectiveSpeechLanguage(model, exact);
+  const base = baseSpeechLanguageCode(normalized);
+  const byBase = model.languages.find((code) => baseSpeechLanguageCode(code) === base);
+  return effectiveSpeechLanguage(model, byBase ?? normalized);
+}
+
+/** Whether a system TTS voice's language matches a selected language preference. */
+export function matchesSystemVoiceLanguage(voiceLanguage: string, targetLanguage: string): boolean {
+  const target = normalizeSpeechLocaleTag(targetLanguage).toLowerCase();
+  if (!target || target === "auto") return true;
+  const candidate = normalizeSpeechLocaleTag(voiceLanguage).toLowerCase();
+  if (!candidate) return false;
+  if (candidate === target) return true;
+  if (!target.includes("-")) return baseSpeechLanguageCode(candidate) === target;
+  return false;
+}
+
+/** Unique, normalized BCP-47 language tags offered by installed system voices. */
+export function extractSystemVoiceLanguages(
+  voices: ReadonlyArray<{ readonly language: string }>,
+  currentLanguage?: string,
+): string[] {
+  const byKey = new Map<string, string>();
+  const add = (raw: string) => {
+    const normalized = normalizeSpeechLocaleTag(raw).split("-x-")[0] ?? "";
+    if (normalized.length < 2 || normalized.length > 16) return;
+    const key = normalized.toLowerCase();
+    if (key === "auto") return;
+    const existing = byKey.get(key);
+    // Prefer canonical mixed-case tags like "de-DE" over all-lowercase "de-de".
+    if (!existing || (existing === existing.toLowerCase() && normalized !== key)) {
+      byKey.set(key, normalized);
+    }
+  };
+  for (const voice of voices) add(voice.language);
+  if (currentLanguage && currentLanguage !== "auto") add(currentLanguage);
+  return [...byKey.values()];
+}
+
+/** Filters system TTS voices to the chosen language, preferring exact BCP-47 matches. */
+export function filterSystemVoicesByLanguage<T extends { readonly language: string }>(
+  voices: ReadonlyArray<T>,
+  language: string,
+): T[] {
+  const target = normalizeSpeechLocaleTag(language).toLowerCase();
+  if (!target || target === "auto") return [...voices];
+  const exact = voices.filter(
+    (voice) => normalizeSpeechLocaleTag(voice.language).toLowerCase() === target,
+  );
+  if (exact.length > 0) return exact;
+  const base = baseSpeechLanguageCode(target);
+  return voices.filter((voice) => baseSpeechLanguageCode(voice.language) === base);
+}
+
 /** The final byte count can arrive before the download finishes writing to disk. */
 export function speechModelDownloadPercent(downloaded: number, size: number) {
   return Math.min(99, Math.floor((downloaded * 100) / size));

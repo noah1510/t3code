@@ -2,7 +2,10 @@ import { expect, it, vi } from "vite-plus/test";
 
 const mocks = vi.hoisted(() => ({
   checkAvailability: vi.fn<() => Promise<boolean>>(),
+  checkAvailabilityForLocale: vi.fn<(locale: string) => Promise<boolean>>(),
   prepare: vi.fn<(id: number) => Promise<{ locale: string; mode: number }>>(),
+  prepareWithLocale:
+    vi.fn<(id: number, locale: string) => Promise<{ locale: string; mode: number }>>(),
   transcribe: vi.fn<(id: number, uri: string, locale: string, mode: number) => Promise<string>>(),
   cancel: vi.fn<(id: number) => Promise<void>>(),
   LiveVoiceRecorder: class {
@@ -92,4 +95,26 @@ it.each([
   expect(draft.text).toBe("Preserved draft.");
   expect(controller.currentState.error).toMatch(expected);
   expect(prepareToRecordAsync).toHaveBeenCalledTimes(phase === "preparation" ? 0 : 1);
+});
+
+it("passes an explicit speech language to native Android availability and preparation", async () => {
+  vi.resetAllMocks();
+  mocks.checkAvailabilityForLocale.mockResolvedValue(true);
+  mocks.prepareWithLocale.mockResolvedValue({ locale: "de-DE", mode: 1 });
+  mocks.transcribe.mockResolvedValue("Hallo Welt");
+  const transcriber = await getLocalVoiceTranscriber("de");
+  expect(transcriber).not.toBeNull();
+  expect(mocks.checkAvailabilityForLocale).toHaveBeenCalledWith("de");
+  const prepared = await transcriber!.prepare({ signal: new AbortController().signal });
+  expect(mocks.prepareWithLocale).toHaveBeenCalledWith(expect.any(Number), "de");
+  expect(prepared.locale).toBe("de-DE");
+  await expect(
+    prepared.transcribe("file:///voice.m4a", { signal: new AbortController().signal }),
+  ).resolves.toBe("Hallo Welt");
+  expect(mocks.transcribe).toHaveBeenCalledWith(
+    expect.any(Number),
+    "file:///voice.m4a",
+    "de-DE",
+    1,
+  );
 });

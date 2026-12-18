@@ -32,30 +32,19 @@ class T3VoiceTranscriptionModule : Module() {
     defineDecodeRecording()
 
     AsyncFunction("checkAvailability").Coroutine<Boolean> {
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        false
-      } else {
-        withContext(Dispatchers.IO) {
-          val context = requireNotNull(appContext.reactContext)
-          val locale = speechLocale(Resources.getSystem().configuration.locales[0])
-          isGoogleVoiceTranscriptionSupported { MlKitSpeechClient(context, locale, it) }
-        }
-      }
+      checkLocaleAvailability(null)
+    }
+
+    AsyncFunction("checkAvailabilityForLocale") Coroutine { requestedLocale: String? ->
+      checkLocaleAvailability(requestedLocale)
     }
 
     AsyncFunction("prepare") { id: Int, promise: Promise ->
-      runOperation(id, promise, "preparation-failed") {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-          throw VoiceTranscriptionException(
-            "unavailable",
-            "Voice transcription requires Android 12 or later."
-          )
-        }
-        val context = requireNotNull(appContext.reactContext)
-        val locale = speechLocale(Resources.getSystem().configuration.locales[0])
-        val mode = prepareGoogleVoiceTranscription { MlKitSpeechClient(context, locale, it) }
-        mapOf("locale" to locale.toLanguageTag(), "mode" to mode)
-      }
+      prepareForLocale(id, null, promise)
+    }
+
+    AsyncFunction("prepareWithLocale") { id: Int, requestedLocale: String?, promise: Promise ->
+      prepareForLocale(id, requestedLocale, promise)
     }
 
     AsyncFunction("transcribe") {
@@ -103,6 +92,38 @@ class T3VoiceTranscriptionModule : Module() {
     OnDestroy {
       recorders.values.toList().forEach { it.sharedObjectDidRelease() }
       scope.cancel()
+    }
+  }
+
+  private suspend fun checkLocaleAvailability(requestedLocale: String?): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+      return false
+    }
+    return withContext(Dispatchers.IO) {
+      val context = requireNotNull(appContext.reactContext)
+      val locale = resolveSpeechLocale(
+        requestedLocale,
+        Resources.getSystem().configuration.locales[0]
+      )
+      isGoogleVoiceTranscriptionSupported { MlKitSpeechClient(context, locale, it) }
+    }
+  }
+
+  private fun prepareForLocale(id: Int, requestedLocale: String?, promise: Promise) {
+    runOperation(id, promise, "preparation-failed") {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        throw VoiceTranscriptionException(
+          "unavailable",
+          "Voice transcription requires Android 12 or later."
+        )
+      }
+      val context = requireNotNull(appContext.reactContext)
+      val locale = resolveSpeechLocale(
+        requestedLocale,
+        Resources.getSystem().configuration.locales[0]
+      )
+      val mode = prepareGoogleVoiceTranscription { MlKitSpeechClient(context, locale, it) }
+      mapOf("locale" to locale.toLanguageTag(), "mode" to mode)
     }
   }
 

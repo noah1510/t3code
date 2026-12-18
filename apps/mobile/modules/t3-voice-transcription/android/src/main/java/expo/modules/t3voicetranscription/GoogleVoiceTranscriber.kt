@@ -32,6 +32,68 @@ internal fun speechLocale(systemLocale: Locale): Locale {
   return if (simplifiedChinese) Locale.forLanguageTag("cmn-Hans-CN") else locale
 }
 
+private val defaultRegionByLanguage = mapOf(
+  "ar" to "ar-EG",
+  "bg" to "bg-BG",
+  "ca" to "ca-ES",
+  "cs" to "cs-CZ",
+  "da" to "da-DK",
+  "de" to "de-DE",
+  "el" to "el-GR",
+  "en" to "en-US",
+  "es" to "es-ES",
+  "fa" to "fa-IR",
+  "fi" to "fi-FI",
+  "fr" to "fr-FR",
+  "hi" to "hi-IN",
+  "hr" to "hr-HR",
+  "hu" to "hu-HU",
+  "id" to "id-ID",
+  "it" to "it-IT",
+  "ja" to "ja-JP",
+  "ko" to "ko-KR",
+  "mk" to "mk-MK",
+  "ms" to "ms-MY",
+  "nb" to "nb-NO",
+  "nl" to "nl-NL",
+  "pl" to "pl-PL",
+  "pt" to "pt-BR",
+  "ro" to "ro-RO",
+  "ru" to "ru-RU",
+  "sk" to "sk-SK",
+  "sv" to "sv-SE",
+  "th" to "th-TH",
+  "tr" to "tr-TR",
+  "uk" to "uk-UA",
+  "ur" to "ur-PK",
+  "vi" to "vi-VN",
+  "zh" to "cmn-Hans-CN"
+)
+
+internal fun resolveSpeechLocale(requestedLocale: String?, systemLocale: Locale): Locale {
+  val trimmed = requestedLocale?.trim()?.replace('_', '-')
+  if (trimmed.isNullOrEmpty() || trimmed.equals("auto", ignoreCase = true)) {
+    return speechLocale(systemLocale)
+  }
+  val parsed = Locale.forLanguageTag(trimmed).stripExtensions()
+  if (parsed.language.isEmpty()) {
+    return speechLocale(systemLocale)
+  }
+  if (parsed.country.isEmpty() && parsed.script.isEmpty()) {
+    val cleanSystem = systemLocale.stripExtensions()
+    if (cleanSystem.language.equals(parsed.language, ignoreCase = true) &&
+      cleanSystem.country.isNotEmpty()
+    ) {
+      return speechLocale(cleanSystem)
+    }
+    val fallbackTag = defaultRegionByLanguage[parsed.language.lowercase(Locale.ROOT)]
+    if (fallbackTag != null) {
+      return speechLocale(Locale.forLanguageTag(fallbackTag))
+    }
+  }
+  return speechLocale(parsed)
+}
+
 private val recognitionModes = listOf(
   SpeechRecognizerOptions.Mode.MODE_ADVANCED,
   SpeechRecognizerOptions.Mode.MODE_BASIC

@@ -8,6 +8,7 @@ import {
   isAppleWebKit,
   type SpeechPlayback,
 } from "@t3tools/client-runtime/read-aloud";
+import { matchesSystemVoiceLanguage } from "@t3tools/shared/speech";
 import { readPreparedConnection } from "../state/session";
 import { canCapturePlayback, playbackLevels } from "./playbackLevels";
 import { runEnvironmentSpeech } from "./runEnvironmentSpeech";
@@ -41,7 +42,9 @@ async function systemPlayback(
     throw new Error("System voices are not available in this browser.");
   if (voice) await loadSystemVoices();
   signal.throwIfAborted();
-  const systemVoice = speechSynthesis.getVoices().find((entry) => entry.voiceURI === voice) ?? null;
+  const matchedVoice = speechSynthesis.getVoices().find((entry) => entry.voiceURI === voice) ?? null;
+  const systemVoice =
+    matchedVoice && matchesSystemVoiceLanguage(matchedVoice.lang, language) ? matchedVoice : null;
   // Chrome drops the events of an utterance nothing refers to.
   const utterances: SpeechSynthesisUtterance[] = [];
   const speech = createSystemSpeech({

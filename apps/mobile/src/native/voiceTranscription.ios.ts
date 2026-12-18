@@ -1,3 +1,4 @@
+import { baseSpeechLanguageCode, normalizeSpeechLocaleTag } from "@t3tools/shared/speech";
 import * as Schema from "effect/Schema";
 import { requireOptionalNativeModule } from "expo";
 import { getNativeLocales, msg } from "gt-react-native";
@@ -13,6 +14,7 @@ import {
 
 interface AppleSpeechModule {
   isAppleSpeechAvailable?: () => boolean;
+  supportedAppleSpeechLocales?: () => Promise<string[]>;
   prepareAppleSpeech: (locale: string) => Promise<string | null>;
   transcribeWithAppleSpeech: (uri: string, locale: string) => Promise<string>;
 }
@@ -32,12 +34,35 @@ function wrapError(
   return new VoiceTranscriptionError({ code, ...translatableMessage(message), cause });
 }
 
-export async function getLocalVoiceTranscriber(): Promise<VoiceTranscriber | null> {
-  // Availability is a device and OS check; which languages have a model only `prepare` knows.
-  if (!native?.isAppleSpeechAvailable?.()) return null;
-  const locales = [
+export async function getSupportedLocalVoiceLocales(): Promise<readonly string[]> {
+  if (
+    !native?.isAppleSpeechAvailable?.() ||
+    typeof native.supportedAppleSpeechLocales !== "function"
+  ) {
+    return [];
+  }
+  return native.supportedAppleSpeechLocales().catch(() => []);
+}
+
+function resolveCandidateLocales(speechLanguage?: string): string[] {
+  const preferred = [
     ...new Set([...getNativeLocales(), Intl.DateTimeFormat().resolvedOptions().locale]),
   ];
+  const normalized = speechLanguage ? normalizeSpeechLocaleTag(speechLanguage) : "";
+  if (!normalized || normalized.toLowerCase() === "auto") return preferred;
+  const base = baseSpeechLanguageCode(normalized);
+  const matchingPreferred = normalized.includes("-")
+    ? []
+    : preferred.filter((candidate) => baseSpeechLanguageCode(candidate) === base);
+  return [...new Set([...matchingPreferred, normalized])];
+}
+
+export async function getLocalVoiceTranscriber(
+  speechLanguage?: string,
+): Promise<VoiceTranscriber | null> {
+  // Availability is a device and OS check; which languages have a model only `prepare` knows.
+  if (!native?.isAppleSpeechAvailable?.()) return null;
+  const locales = resolveCandidateLocales(speechLanguage);
   return { prepare: (options) => prepareVoiceTranscription(native, locales, options) };
 }
 
