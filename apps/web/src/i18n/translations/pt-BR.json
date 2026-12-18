@@ -19242,6 +19242,7 @@
   "7be755d463d8e89c": "Cores do diff",
   "8093a166374c3111": "Animações dos painéis",
   "4289aa2fe13992f5": "Idioma",
+  "4dae44fb09004355": "Automatic uses your browser’s default language.",
   "3ac964c639e5b2de": "Formato de horário",
   "6a994710fa6038b8": "Notificações no app",
   "34e6a30e96e3a25c": "Agrupamento de projetos",
@@ -20254,6 +20255,7 @@
   "e8a547c694121ff3": ["Automático (", ["language"], ")"],
   "44d69927a8fbc618": "Idioma da transcrição",
   "845177f66a2eebea": "Automático",
+  "22492f07367dcf3b": "Read-aloud language",
   "fcafd534bdeb8f94": [
     {
       "i": 1,
@@ -23442,6 +23444,7 @@
   "26aafec418058787": "Neste dispositivo",
   "6793112a0a873441": "Gerenciar chave",
   "172bd168010e1783": "Nenhum modelo de voz corresponde.",
+  "2a1ab27527e7df85": "No language matches.",
   "15cf1e5f6faf65ee": "Nenhuma voz corresponde.",
   "466fedece1f482ae": "Modelo",
   "b04d07a7e53f477b": "O modelo do OpenRouter que transcreve seu ditado.",

@@ -12422,6 +12422,15 @@
   "a8d3f1c412a28aa6": "Die Spracheingabe verwendet das erste verbundene Mikrofon in dieser Liste. Ein kabelgebundenes oder Bluetooth-Mikrofon wird beim ersten Diktieren mit ihm namentlich hinzugefügt; bis dahin fällt es unter „Sonstige“. Wische auf einem benannten Mikrofon nach links, um es zu vergessen.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " von ", ["count"]],
   "a71ffae963a09dca": "Einstellung auswählen",
+  "367d6eada6cd6d2e": "Automatisch erkennen",
+  "b85ba380508d8652": [["model"], " erkennt die Sprache automatisch."],
+  "d05b9862a47ea56a": [["model"], " verwendet eine feste Sprache."],
+  "366c2e196d62d437": "Der Anbieter erkennt deine Sprache automatisch.",
+  "63a7ac4621bfa6f4": "Automatisch verwendet die Sprache deines Geräts. Bei der ersten Nutzung einer Sprache wird sie ggf. heruntergeladen.",
+  "84e474aeafa24ef5": [["language"], " nicht verfügbar"],
+  "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "e8a547c694121ff3": ["Automatisch (", ["language"], ")"],
+  "44d69927a8fbc618": "Transkriptionssprache",
   "d7b41088e0164ff1": "Ziehe ein Element hierher, um es auszublenden.",
   "e350a6fa48c9b2f8": "Ziehe ein Element hierher.",
   "98394a42ecdf8dd7": [["item"], " nach vorne verschieben"],
@@ -12499,6 +12508,9 @@
   "4caa6ffee1092bb4": "vorlesen",
   "546215171deda60b": "sprachausgabe",
   "2146c98fa97a90de": "sprachanbieter",
+  "31a6cfc48e099a26": "Transkriptionssprache",
+  "6489cd14bb2b7ecf": "Spracherkennungssprache",
+  "e2a11e151710aa7c": "Sprachausgabesprache",
   "dc845cca193227bc": "angeheftete projekte",
   "4152826c1131416d": "übersetzung",
   "ecda66e1e997fa4d": "englisch",
@@ -14078,6 +14090,7 @@
   "53e6bb4bce806746": "nicht verfügbare Umgebung",
   "b4ce3aedbbaf7da7": "Modell",
   "0bd010593ad7eac7": "Modell auswählen",
+  "845177f66a2eebea": "Automatisch",
   "19e2a9ff13a49122": "Stimme",
   "3a00471c7a24c9ca": "Standard",
   "b971c34c2a6001c1": "Geschwindigkeit",
@@ -14110,6 +14123,17 @@
   ],
   "3676d2dcea905d5c": "In einer Umgebung",
   "b41f90384de12038": ["Cloud über ", ["environment"]],
+  "62e73a0258ffec13": "Sprachen durchsuchen",
+  "531a19a580a8fbfc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Alle ", ["count"], " Sprache anzeigen"],
+        "other": ["Alle ", ["count"], " Sprachen anzeigen"]
+      }
+    ]
+  ],
   "5022f68899d7f68b": "Sprachmodelle suchen",
   "191adbb054026bc0": "Vorlese-Stimme",
   "95392c8b9041ca83": "Standardstimme",
@@ -14124,6 +14148,7 @@
       }
     ]
   ],
+  "2a1ab27527e7df85": "Keine passenden Sprachen.",
   "172bd168010e1783": "Kein Sprachmodell passt.",
   "15cf1e5f6faf65ee": "Keine Stimme passt.",
   "2a2fa55f8a6965af": "Zielvorgabe",

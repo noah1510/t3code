@@ -11649,6 +11649,15 @@
   "a8d3f1c412a28aa6": "음성 입력은 이 목록에서 처음으로 연결된 마이크를 사용합니다. 유선 또는 블루투스 마이크는 연결된 상태에서 처음 받아쓰기할 때 이름으로 추가되며, 그 전까지는 기타에 포함됩니다. 이름이 있는 마이크를 삭제하려면 왼쪽으로 스와이프하세요.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["count"], "개 중 ", ["position"], "번째"],
   "a71ffae963a09dca": "설정 선택",
+  "367d6eada6cd6d2e": "Auto-detect",
+  "b85ba380508d8652": [["model"], " detects the language automatically."],
+  "d05b9862a47ea56a": [["model"], " uses one fixed language."],
+  "366c2e196d62d437": "The provider detects your language automatically.",
+  "63a7ac4621bfa6f4": "Automatic uses your device’s language. The first use of a language may download it.",
+  "84e474aeafa24ef5": [["language"], " unavailable"],
+  "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "e8a547c694121ff3": ["Auto (", ["language"], ")"],
+  "44d69927a8fbc618": "Transcription language",
   "d7b41088e0164ff1": "숨기려면 항목을 여기로 드래그하세요.",
   "e350a6fa48c9b2f8": "항목을 여기로 드래그하세요.",
   "98394a42ecdf8dd7": [["item"], "을(를) 앞으로 이동"],
@@ -11722,6 +11731,9 @@
   "4caa6ffee1092bb4": "소리 내어 읽기",
   "546215171deda60b": "텍스트 음성 변환",
   "2146c98fa97a90de": "음성 제공자",
+  "31a6cfc48e099a26": "transcription language",
+  "6489cd14bb2b7ecf": "speech language",
+  "e2a11e151710aa7c": "voice language",
   "dc845cca193227bc": "고정된 프로젝트",
   "4152826c1131416d": "번역",
   "ecda66e1e997fa4d": "영어",
@@ -13229,6 +13241,7 @@
   "53e6bb4bce806746": "사용할 수 없는 환경",
   "b4ce3aedbbaf7da7": "모델",
   "0bd010593ad7eac7": "모델 선택",
+  "845177f66a2eebea": "Auto",
   "19e2a9ff13a49122": "음성",
   "3a00471c7a24c9ca": "기본값",
   "b971c34c2a6001c1": "속도",
@@ -13260,6 +13273,17 @@
   ],
   "3676d2dcea905d5c": "환경에서",
   "b41f90384de12038": [["environment"], "을(를) 통한 클라우드"],
+  "62e73a0258ffec13": "Search languages",
+  "531a19a580a8fbfc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Show all ", ["count"], " languages"],
+        "other": ["Show all ", ["count"], " languages"]
+      }
+    ]
+  ],
   "5022f68899d7f68b": "음성 모델 검색",
   "191adbb054026bc0": "소리 내어 읽기 음성",
   "95392c8b9041ca83": "기본 음성",
@@ -13273,6 +13297,7 @@
       }
     ]
   ],
+  "2a1ab27527e7df85": "No language matches.",
   "172bd168010e1783": "일치하는 음성 모델이 없습니다.",
   "15cf1e5f6faf65ee": "일치하는 음성이 없습니다.",
   "2a2fa55f8a6965af": "목표",

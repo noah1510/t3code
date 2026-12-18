@@ -19102,6 +19102,7 @@
   "7be755d463d8e89c": "Diff-färger",
   "8093a166374c3111": "Panelanimeringar",
   "4289aa2fe13992f5": "Språk",
+  "4dae44fb09004355": "Automatic uses your browser’s default language.",
   "3ac964c639e5b2de": "Tidsformat",
   "6a994710fa6038b8": "Aviseringar i appen",
   "34e6a30e96e3a25c": "Projektgruppering",
@@ -20114,6 +20115,7 @@
   "e8a547c694121ff3": ["Auto (", ["language"], ")"],
   "44d69927a8fbc618": "Transkriberingsspråk",
   "845177f66a2eebea": "Auto",
+  "22492f07367dcf3b": "Read-aloud language",
   "fcafd534bdeb8f94": [
     {
       "i": 1,
@@ -23270,6 +23272,7 @@
   "26aafec418058787": "På den här enheten",
   "6793112a0a873441": "Hantera nyckel",
   "172bd168010e1783": "Ingen talmodell matchar.",
+  "2a1ab27527e7df85": "No language matches.",
   "15cf1e5f6faf65ee": "Ingen röst matchar.",
   "466fedece1f482ae": "Modell",
   "b04d07a7e53f477b": "OpenRouter-modellen som transkriberar din diktering.",

@@ -15,7 +15,9 @@ type PreparedGoogleTranscription = { readonly locale: string; readonly mode: num
 
 type GoogleTranscriptionModule = {
   checkAvailability(): Promise<boolean>;
+  checkAvailabilityForLocale?(locale: string): Promise<boolean>;
   prepare(id: number): Promise<PreparedGoogleTranscription>;
+  prepareWithLocale?(id: number, locale: string): Promise<PreparedGoogleTranscription>;
   transcribe(id: number, uri: string, locale: string, mode: number): Promise<string>;
   cancel(id: number): Promise<void>;
   readonly LiveVoiceRecorder?: new () => NativeVoiceRecorder<RecordingStatus, RecorderState>;
@@ -48,13 +50,28 @@ export function createLiveVoiceRecorder() {
     : null;
 }
 
-export async function getLocalVoiceTranscriber(): Promise<VoiceTranscriber | null> {
-  if (!native || !(await native.checkAvailability())) return null;
+export async function getSupportedLocalVoiceLocales(): Promise<readonly string[]> {
+  return [];
+}
+
+export async function getLocalVoiceTranscriber(
+  speechLanguage?: string,
+): Promise<VoiceTranscriber | null> {
+  if (!native) return null;
+  const requested = speechLanguage?.trim();
+  const explicitLocale = requested && requested.toLowerCase() !== "auto" ? requested : undefined;
+  const available =
+    explicitLocale && typeof native.checkAvailabilityForLocale === "function"
+      ? await native.checkAvailabilityForLocale(explicitLocale)
+      : await native.checkAvailability();
+  if (!available) return null;
   const module = native;
   return {
     prepare: async ({ signal }) => {
       const prepared = await runOperation(module, signal, "preparation-failed", (id) =>
-        module.prepare(id),
+        explicitLocale && typeof module.prepareWithLocale === "function"
+          ? module.prepareWithLocale(id, explicitLocale)
+          : module.prepare(id),
       );
       const startLive = module.startLive?.bind(module);
       return {

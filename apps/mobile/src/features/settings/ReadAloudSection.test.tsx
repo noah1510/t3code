@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   catalogError: "",
   connection: { environmentId: "voice-host" },
   playback: { id: null, status: "idle" },
+  voices: [] as Array<{ identifier: string; name: string; language: string; quality: string }>,
 }));
 vi.mock("@effect/atom-react", () => ({
   useAtomValue: () => AsyncResult.success({ readAloud: mocks.settings }),
@@ -60,7 +61,7 @@ vi.mock("react-native", () => ({
     />
   ),
 }));
-vi.mock("expo-speech", () => ({ getAvailableVoicesAsync: async () => [] }));
+vi.mock("expo-speech", () => ({ getAvailableVoicesAsync: async () => mocks.voices }));
 vi.mock("../../components/ui/AppText", () => ({
   AppText: ({
     children,
@@ -222,3 +223,28 @@ it.each(["save", "remove"])(
     expect(screen.host.querySelector('[role="alert"]')).toBeNull();
   },
 );
+
+it("lets the user pick a system TTS language and clears a mismatched voice", async () => {
+  mocks.voices = [
+    { identifier: "en-voice", name: "Samantha", language: "en-US", quality: "Default" },
+    { identifier: "de-voice", name: "Anna", language: "de-DE", quality: "Default" },
+  ];
+  mocks.settings = {
+    ...DEFAULT_READ_ALOUD_SETTINGS,
+    provider: "system",
+    voice: "en-voice",
+    language: "auto",
+  };
+  await using screen = await mount();
+  await click(screen.host, "Language");
+  const germanButton = [...screen.host.querySelectorAll("button")].find((entry) =>
+    entry.textContent?.includes("German"),
+  );
+  expect(germanButton).toBeDefined();
+  await act(async () => germanButton!.click());
+  expect(mocks.settings).toMatchObject({
+    provider: "system",
+    language: "de-DE",
+    voice: "",
+  });
+});

@@ -11,6 +11,11 @@ public class T3VoiceTranscriptionModule: Module {
       return false
     }
 
+    AsyncFunction("supportedAppleSpeechLocales") { () async -> [String] in
+      guard #available(iOS 26, *), AppleSpeechEngine.isAvailable else { return [] }
+      return (try? await AppleSpeechEngine.supportedLocales()) ?? []
+    }
+
     AsyncFunction("prepareAppleSpeech") { (locale: String) async throws -> String? in
       guard #available(iOS 26, *) else { throw CocoaError(.featureUnsupported) }
       do {

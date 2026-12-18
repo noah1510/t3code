@@ -16,8 +16,8 @@ import { useEnvironments } from "../../state/environments";
 import { voiceSpeechBenchmarksAtom } from "../voice-input/voiceDestination";
 import { PullRequestSearchSheet } from "../pull-requests/PullRequestSearchSheet";
 import {
-  deviceSpeechLanguage,
   languageLabel,
+  usePreferredSpeechLanguage,
   useVoiceModels,
   VoiceModelRow,
 } from "./VoiceModelSection";
@@ -40,7 +40,7 @@ export function SettingsVoiceModelsRouteScreen({
       )?.models ?? []
     ).map((model) => [model.id, model.benchmark]),
   );
-  const language = deviceSpeechLanguage();
+  const language = usePreferredSpeechLanguage();
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   // Catalog order, not state order: re-sorting when a download finishes would move rows under a tap.

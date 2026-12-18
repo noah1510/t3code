@@ -44,7 +44,9 @@ export function CatalogPicker<Entry extends CatalogEntry>({
   const needle = query.trim().toLowerCase();
   const selected = items.find((entry) => entry.id === value);
   const matches = items.filter((entry) =>
-    `${entry.name} ${entry.id}`.toLowerCase().includes(needle),
+    `${entry.name} ${entry.id} ${describe ? (describe(entry) ?? "") : ""}`
+      .toLowerCase()
+      .includes(needle),
   );
   const shown = showAll ? matches : matches.slice(0, SHOWN_ROWS);
   const row = (entry: Entry) => {

@@ -12193,6 +12193,15 @@
   "a8d3f1c412a28aa6": "Voice input uses the first connected microphone in this list. A wired or Bluetooth microphone is added by name the first time you dictate with it connected; until then it falls under Other. Swipe left on a named microphone to forget it.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " of ", ["count"]],
   "a71ffae963a09dca": "Select a setting",
+  "367d6eada6cd6d2e": "Auto-detect",
+  "b85ba380508d8652": [["model"], " detects the language automatically."],
+  "d05b9862a47ea56a": [["model"], " uses one fixed language."],
+  "366c2e196d62d437": "The provider detects your language automatically.",
+  "63a7ac4621bfa6f4": "Automatic uses your device’s language. The first use of a language may download it.",
+  "84e474aeafa24ef5": [["language"], " unavailable"],
+  "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "e8a547c694121ff3": ["Auto (", ["language"], ")"],
+  "44d69927a8fbc618": "Transcription language",
   "d7b41088e0164ff1": "Drag an item here to hide it.",
   "e350a6fa48c9b2f8": "Drag an item here.",
   "98394a42ecdf8dd7": ["Move ", ["item"], " earlier"],
@@ -12266,6 +12275,9 @@
   "4caa6ffee1092bb4": "read aloud",
   "546215171deda60b": "text to speech",
   "2146c98fa97a90de": "speech provider",
+  "31a6cfc48e099a26": "transcription language",
+  "6489cd14bb2b7ecf": "speech language",
+  "e2a11e151710aa7c": "voice language",
   "dc845cca193227bc": "pinned projects",
   "4152826c1131416d": "translation",
   "ecda66e1e997fa4d": "english",
@@ -13808,6 +13820,7 @@
   "53e6bb4bce806746": "unavailable environment",
   "b4ce3aedbbaf7da7": "Model",
   "0bd010593ad7eac7": "Choose a model",
+  "845177f66a2eebea": "Auto",
   "19e2a9ff13a49122": "Voice",
   "3a00471c7a24c9ca": "Default",
   "b971c34c2a6001c1": "Speed",
@@ -13840,6 +13853,17 @@
   ],
   "3676d2dcea905d5c": "On an environment",
   "b41f90384de12038": ["Cloud via ", ["environment"]],
+  "62e73a0258ffec13": "Search languages",
+  "531a19a580a8fbfc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Show all ", ["count"], " languages"],
+        "other": ["Show all ", ["count"], " languages"]
+      }
+    ]
+  ],
   "5022f68899d7f68b": "Search speech models",
   "191adbb054026bc0": "Read-aloud voice",
   "95392c8b9041ca83": "Default voice",
@@ -13854,6 +13878,7 @@
       }
     ]
   ],
+  "2a1ab27527e7df85": "No language matches.",
   "172bd168010e1783": "No speech model matches.",
   "15cf1e5f6faf65ee": "No voice matches.",
   "2a2fa55f8a6965af": "Goal objective",

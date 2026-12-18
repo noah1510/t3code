@@ -7,6 +7,7 @@ import {
 import { speakSpeechMath } from "@t3tools/client-runtime/voice-input";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
 import { spokenWordAt, type SpeakMath } from "@t3tools/shared/read-aloud";
+import { matchesSystemVoiceLanguage } from "@t3tools/shared/speech";
 import { getLocale, getMessages } from "gt-react-native";
 import { AsyncResult } from "effect/reactivity";
 import { createAudioPlayer } from "expo-audio";
@@ -169,9 +170,13 @@ export const readAloudController = createReadAloudController(
       const voices =
         settings.voice || Platform.OS === "android" ? await Speech.getAvailableVoicesAsync() : [];
       signal.throwIfAborted();
+      const matchedVoice = voices.find((voice) => voice.identifier === settings.voice);
       return systemPlayback(text, {
         ...settings,
-        voice: voices.some((voice) => voice.identifier === settings.voice) ? settings.voice : "",
+        voice:
+          matchedVoice && matchesSystemVoiceLanguage(matchedVoice.language, settings.language)
+            ? matchedVoice.identifier
+            : "",
       });
     }
     const speech = await environmentReadAloud.start(text, settings, signal, from);

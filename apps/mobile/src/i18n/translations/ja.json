@@ -11743,6 +11743,15 @@
   "a8d3f1c412a28aa6": "音声入力には、この一覧で最初に接続されているマイクを使用します。有線または Bluetooth のマイクは、接続した状態で初めて音声入力したときに名前付きで追加されます。それまでは「その他」に含まれます。名前付きのマイクを左にスワイプすると削除できます。",
   "149b7764c5cbf7b3": [["title"], "、", ["kind"], "、", ["position"], " / ", ["count"]],
   "a71ffae963a09dca": "設定を選択",
+  "367d6eada6cd6d2e": "Auto-detect",
+  "b85ba380508d8652": [["model"], " detects the language automatically."],
+  "d05b9862a47ea56a": [["model"], " uses one fixed language."],
+  "366c2e196d62d437": "The provider detects your language automatically.",
+  "63a7ac4621bfa6f4": "Automatic uses your device’s language. The first use of a language may download it.",
+  "84e474aeafa24ef5": [["language"], " unavailable"],
+  "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "e8a547c694121ff3": ["Auto (", ["language"], ")"],
+  "44d69927a8fbc618": "Transcription language",
   "d7b41088e0164ff1": "ここに項目をドラッグすると非表示になります。",
   "e350a6fa48c9b2f8": "ここに項目をドラッグします。",
   "98394a42ecdf8dd7": [["item"], " を前へ移動"],
@@ -11820,6 +11829,9 @@
   "4caa6ffee1092bb4": "読み上げ",
   "546215171deda60b": "音声合成",
   "2146c98fa97a90de": "音声プロバイダー",
+  "31a6cfc48e099a26": "transcription language",
+  "6489cd14bb2b7ecf": "speech language",
+  "e2a11e151710aa7c": "voice language",
   "dc845cca193227bc": "ピン留めしたプロジェクト",
   "4152826c1131416d": "翻訳",
   "ecda66e1e997fa4d": "英語",
@@ -13316,6 +13328,7 @@
   "53e6bb4bce806746": "利用できない環境",
   "b4ce3aedbbaf7da7": "モデル",
   "0bd010593ad7eac7": "モデルを選択",
+  "845177f66a2eebea": "Auto",
   "19e2a9ff13a49122": "音声",
   "3a00471c7a24c9ca": "デフォルト",
   "b971c34c2a6001c1": "速度",
@@ -13347,6 +13360,17 @@
   ],
   "3676d2dcea905d5c": "環境上",
   "b41f90384de12038": [["environment"], " 経由のクラウド"],
+  "62e73a0258ffec13": "Search languages",
+  "531a19a580a8fbfc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Show all ", ["count"], " languages"],
+        "other": ["Show all ", ["count"], " languages"]
+      }
+    ]
+  ],
   "5022f68899d7f68b": "音声モデルを検索",
   "191adbb054026bc0": "読み上げの音声",
   "95392c8b9041ca83": "既定の音声",
@@ -13360,6 +13384,7 @@
       }
     ]
   ],
+  "2a1ab27527e7df85": "No language matches.",
   "172bd168010e1783": "一致する音声モデルはありません。",
   "15cf1e5f6faf65ee": "一致する音声はありません。",
   "2a2fa55f8a6965af": "ゴールの目的",

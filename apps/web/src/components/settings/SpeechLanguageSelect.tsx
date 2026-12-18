@@ -1,17 +1,23 @@
 import type { EnvironmentSpeechStatus } from "@t3tools/contracts";
-import { effectiveSpeechLanguage } from "@t3tools/shared/speech";
+import { effectiveSpeechLanguage, normalizeSpeechLocaleTag } from "@t3tools/shared/speech";
 import { useGT, useLocale } from "gt-react";
 import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 
 const languageNamesByLocale = new Map<string, Intl.DisplayNames>();
 export function languageLabel(code: string, locale = "en"): string {
+  const normalized = normalizeSpeechLocaleTag(code);
+  if (!normalized) return "";
   let languageNames = languageNamesByLocale.get(locale);
   if (!languageNames) {
     languageNames = new Intl.DisplayNames([locale], { type: "language" });
     languageNamesByLocale.set(locale, languageNames);
   }
-  return languageNames.of(code) ?? code;
+  try {
+    return languageNames.of(normalized) ?? normalized;
+  } catch {
+    return normalized;
+  }
 }
 
 export function compareLanguageLabels(left: string, right: string, locale: string): number {

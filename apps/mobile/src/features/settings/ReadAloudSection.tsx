@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as Option from "effect/Option";
 import * as Speech from "expo-speech";
-import { plural, part, T, useGT } from "gt-react-native";
+import { plural, part, T, useGT, useLocale } from "gt-react-native";
 import { ScrollView, TextInput, View } from "react-native";
 import {
   AuthSettingsWriteScope,
@@ -25,6 +25,12 @@ import {
   removeSpeechSynthesisModel,
   setCloudSpeechKey,
 } from "@t3tools/client-runtime/voice-input";
+import {
+  cloudSpeechLanguages,
+  extractSystemVoiceLanguages,
+  filterSystemVoicesByLanguage,
+  matchesSystemVoiceLanguage,
+} from "@t3tools/shared/speech";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -40,12 +46,14 @@ import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import { OpenRouterSignIn } from "./OpenRouterSignIn";
 import { CatalogPicker } from "./CatalogPicker";
+import { compareLanguageLabels, languageLabel } from "./languageLabel";
 import { runSpeech } from "../voice-input/voiceDestination";
 import { readAloudController } from "../read-aloud/playback";
 import { useReadAloudSettings } from "../read-aloud/useReadAloudSettings";
 
 export function ReadAloudSection() {
   const gt = useGT();
+  const locale = useLocale();
   const speedFormat = new Intl.NumberFormat(useFormattingLocale());
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const settings = useReadAloudSettings();
@@ -53,7 +61,9 @@ export function ReadAloudSection() {
   const canManage = useEnvironmentScope(settings.environmentId, AuthSettingsWriteScope);
   const { environments } = useEnvironments();
 
-  const [sheet, setSheet] = useState<"source" | "model" | "voice" | "speed" | null>(null);
+  const [sheet, setSheet] = useState<"source" | "model" | "language" | "voice" | "speed" | null>(
+    null,
+  );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- The preview belongs to this screen, so leaving it stops the sample.
   useEffect(
     () => () => {
@@ -208,13 +218,32 @@ export function ReadAloudSection() {
   };
   const installProgress =
     install?.downloaded === undefined ? 0 : Math.round((install.downloaded / install.size) * 100);
-  const voiceChoices =
+  const extractedSystemLanguages = extractSystemVoiceLanguages(voices, settings.language);
+  const systemLanguages = [
+    ...(extractedSystemLanguages.length > 0
+      ? extractedSystemLanguages
+      : cloudSpeechLanguages.languages),
+  ].sort((left, right) => compareLanguageLabels(left, right, locale));
+  const filteredSystemVoices = filterSystemVoicesByLanguage(voices, settings.language);
+  const voiceChoices: ReadonlyArray<{
+    readonly id: string;
+    readonly name: string;
+    readonly languageLabel?: string;
+  }> =
     settings.provider === "system"
-      ? voices.map((voice) => ({ id: voice.identifier, name: voice.name }))
+      ? filteredSystemVoices.map((voice) => ({
+          id: voice.identifier,
+          name: voice.name,
+          languageLabel: languageLabel(voice.language, locale),
+        }))
       : (selectedModel?.voices ?? []).map((voice) => ({
           id: voice,
           name: selectedModel?.voiceNames?.[voice] ?? voice,
         }));
+  const selectedVoiceLabel =
+    settings.provider === "system"
+      ? voices.find((voice) => voice.identifier === settings.voice)?.name
+      : voiceChoices.find((voice) => voice.id === settings.voice)?.name;
   const providerEnvironment = environments.find(
     (environment) => environment.environmentId === settings.environmentId,
   );
@@ -288,14 +317,23 @@ export function ReadAloudSection() {
                   onPress={() => setSheet("model")}
                 />
               )}
+            {settings.provider === "system" && (
+              <ListActionRow
+                label={gt`Language`}
+                detail={
+                  settings.language === "auto"
+                    ? gt({ context: "automatic language detection" })`Auto`
+                    : languageLabel(settings.language, locale)
+                }
+                onPress={() => setSheet("language")}
+              />
+            )}
             {(settings.provider === "system" ||
               (catalog.supportsVoiceSelection && catalog.models.length > 0)) && (
               <ListActionRow
                 label={gt({ context: "the speaker voice used to read text aloud" })`Voice`}
                 detail={
-                  voiceChoices.find((voice) => voice.id === settings.voice)?.name ||
-                  settings.voice ||
-                  gt({ context: "default voice" })`Default`
+                  selectedVoiceLabel || settings.voice || gt({ context: "default voice" })`Default`
                 }
                 onPress={() => setSheet("voice")}
               />
@@ -495,9 +533,11 @@ export function ReadAloudSection() {
               ? gt`Speech provider`
               : sheet === "model"
                 ? gt({ context: "text-to-speech model setting" })`Model`
-                : sheet === "speed"
-                  ? gt`Speed`
-                  : gt({ context: "the speaker voice used to read text aloud" })`Voice`
+                : sheet === "language"
+                  ? gt`Language`
+                  : sheet === "speed"
+                    ? gt`Speed`
+                    : gt({ context: "the speaker voice used to read text aloud" })`Voice`
           }
           onClose={() => setSheet(null)}
         >
@@ -568,6 +608,37 @@ export function ReadAloudSection() {
                   </ListSection>
                 ))}
               </>
+            ) : sheet === "language" ? (
+              <CatalogPicker
+                items={[
+                  { id: "auto", name: gt({ context: "automatic language detection" })`Auto` },
+                  ...systemLanguages.map((code) => ({
+                    id: code,
+                    name: languageLabel(code, locale),
+                  })),
+                ]}
+                value={settings.language}
+                onChange={(entry) => {
+                  const currentVoice = voices.find((voice) => voice.identifier === settings.voice);
+                  const keepVoice =
+                    !settings.voice ||
+                    entry.id === "auto" ||
+                    (currentVoice !== undefined &&
+                      matchesSystemVoiceLanguage(currentVoice.language, entry.id));
+                  change({
+                    language: entry.id,
+                    ...(keepVoice ? {} : { voice: "" }),
+                  });
+                  setSheet(null);
+                }}
+                searchLabel={gt`Search languages`}
+                placeholder={gt`Search languages`}
+                empty={<T>No language matches.</T>}
+                showAllLabel={(count) =>
+                  gt`${plural({ count }, { one: part`Show all ${{ count }} languages`, other: part`Show all ${{ count }} languages` })}`
+                }
+                describe={(entry) => (entry.id === "auto" ? undefined : entry.id)}
+              />
             ) : sheet === "speed" ? (
               <ListSection>
                 {READ_ALOUD_SPEEDS.map((speed) => (
@@ -639,7 +710,7 @@ export function ReadAloudSection() {
                 showAllLabel={(count) =>
                   gt`${plural({ count }, { one: part`Show all ${{ count }} voices`, other: part`Show all ${{ count }} voices` })}`
                 }
-                describe={() => undefined}
+                describe={(voice) => ("languageLabel" in voice ? voice.languageLabel : undefined)}
               />
             )}
           </ScrollView>

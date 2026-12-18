@@ -3,7 +3,11 @@ import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, SPEECH_MAX_OPTIONS_BYTES } from "
 
 import {
   chooseSetupSpeechModel,
+  extractSystemVoiceLanguages,
+  filterSystemVoicesByLanguage,
+  matchesSystemVoiceLanguage,
   recommendSpeechModels,
+  resolveModelSpeechLanguage,
   decodeSpeechPcmRequest,
   encodeSpeechPcm16,
   encodeSpeechPcmRequest,
@@ -223,5 +227,46 @@ describe("recommendSpeechModels", () => {
     expect(pick([model("within", { en: 3 }, 9, 9), model("beyond", { en: 1 }, 11, 11)])).toBe(
       "within",
     );
+  });
+});
+
+describe("speech language helpers", () => {
+  it("resolves BCP-47 tags against ISO-639-1 model language lists and vice versa", () => {
+    const isoModel = { languages: ["en", "de", "fr"], supportsLanguageDetection: true };
+    expect(resolveModelSpeechLanguage(isoModel, "de-DE")).toBe("de");
+    expect(resolveModelSpeechLanguage(isoModel, "fr_FR")).toBe("fr");
+    expect(resolveModelSpeechLanguage(isoModel, "auto")).toBe("auto");
+    expect(resolveModelSpeechLanguage(isoModel, "ja-JP")).toBe("auto");
+
+    const bcp47Model = { languages: ["en-US", "de-DE", "fr-FR"], supportsLanguageDetection: true };
+    expect(resolveModelSpeechLanguage(bcp47Model, "de")).toBe("de-DE");
+    expect(resolveModelSpeechLanguage(bcp47Model, "en-GB")).toBe("en-US");
+  });
+
+  it("extracts normalized system voice languages and filters voices cleanly", () => {
+    const voices = [
+      { id: "de1", language: "de_DE" },
+      { id: "de2", language: "de-de" },
+      { id: "deAt", language: "de-AT" },
+      { id: "en1", language: "en-US" },
+      { id: "bad", language: "x" },
+    ];
+    expect(extractSystemVoiceLanguages(voices, "fr-FR")).toEqual([
+      "de-DE",
+      "de-AT",
+      "en-US",
+      "fr-FR",
+    ]);
+    expect(filterSystemVoicesByLanguage(voices, "de-DE").map((v) => v.id)).toEqual(["de1", "de2"]);
+    expect(filterSystemVoicesByLanguage(voices, "de").map((v) => v.id)).toEqual([
+      "de1",
+      "de2",
+      "deAt",
+    ]);
+    expect(filterSystemVoicesByLanguage(voices, "auto")).toHaveLength(5);
+    expect(matchesSystemVoiceLanguage("de_DE", "de-DE")).toBe(true);
+    expect(matchesSystemVoiceLanguage("de-AT", "de")).toBe(true);
+    expect(matchesSystemVoiceLanguage("en-US", "de-DE")).toBe(false);
+    expect(matchesSystemVoiceLanguage("en-US", "auto")).toBe(true);
   });
 });
