@@ -7,6 +7,7 @@ import { AppState, Platform } from "react-native";
 import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from "expo-audio";
 import { File } from "expo-file-system";
 import { acquireAudioSession, releaseAudioSession } from "../../lib/audioSession";
+import { runSpeech } from "../voice-input/voiceDestination";
 import { readAloudController } from "./playback";
 
 vi.mock("react-native", () => ({
@@ -65,7 +66,7 @@ vi.mock("@t3tools/client-runtime/voice-input", () => ({
 vi.mock("../voice-input/voiceDestination", async () => {
   const { EMPTY_SPEECH_SYNTHESIS_CATALOG } = await import("@t3tools/contracts/readAloud");
   return {
-    runSpeech: async (operation: { kind: string; provider?: string }) =>
+    runSpeech: vi.fn(async (operation: { kind: string; provider?: string }) =>
       operation.kind === "catalog"
         ? {
             ...EMPTY_SPEECH_SYNTHESIS_CATALOG,
@@ -75,6 +76,7 @@ vi.mock("../voice-input/voiceDestination", async () => {
         : operation.kind === "timings"
           ? { words: [], done: true }
           : { url: "https://host.test/api/voice/synthesis/audio?token=stream", token: "stream" },
+    ),
   };
 });
 
@@ -378,6 +380,56 @@ it("reads an iOS stream again from the current word at a new speed", async () =>
     await run;
   } finally {
     unsubscribe();
+    readAloudController.stop();
+  }
+});
+
+it("falls back to system TTS when local speech models are unavailable", async () => {
+  using _os = vi.spyOn(Platform, "OS", "get").mockReturnValue("android");
+  vi.mocked(Speech.getAvailableVoicesAsync).mockResolvedValue([]);
+  vi.mocked(Speech.speak).mockClear();
+  vi.mocked(Speech.speak).mockImplementation((_text, options) => options?.onDone?.());
+  vi.mocked(runSpeech).mockRejectedValueOnce(
+    new Error("Local speech models are not available on android-arm64."),
+  );
+  try {
+    await readAloudController.start("local-fallback", "Hallo Welt", {
+      ...DEFAULT_READ_ALOUD_SETTINGS,
+      provider: "local",
+      environmentId: EnvironmentId.make("host"),
+      model: "pocket-tts-de",
+      voice: "Alba",
+      language: "de-DE",
+      speed: 1.25,
+    });
+    expect(Speech.speak).toHaveBeenLastCalledWith(
+      "Hallo Welt.",
+      expect.objectContaining({
+        language: "de-DE",
+        rate: 1.25,
+      }),
+    );
+    expect(Speech.speak).toHaveBeenLastCalledWith(
+      "Hallo Welt.",
+      expect.not.objectContaining({ voice: "Alba" }),
+    );
+    expect(readAloudController.getSnapshot().status).toBe("idle");
+
+    // Cloud provider failures still surface as errors rather than silently switching to device TTS.
+    vi.mocked(Speech.speak).mockClear();
+    vi.mocked(runSpeech).mockRejectedValueOnce(new Error("Missing OpenRouter API key."));
+    await readAloudController.start("cloud-error", "Hallo Welt", {
+      ...DEFAULT_READ_ALOUD_SETTINGS,
+      provider: "openrouter",
+      environmentId: EnvironmentId.make("host"),
+    });
+    expect(Speech.speak).not.toHaveBeenCalled();
+    expect(readAloudController.getSnapshot()).toEqual({
+      id: "cloud-error",
+      status: "error",
+      error: "Missing OpenRouter API key.",
+    });
+  } finally {
     readAloudController.stop();
   }
 });
