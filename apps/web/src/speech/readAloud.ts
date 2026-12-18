@@ -42,7 +42,8 @@ async function systemPlayback(
     throw new Error("System voices are not available in this browser.");
   if (voice) await loadSystemVoices();
   signal.throwIfAborted();
-  const matchedVoice = speechSynthesis.getVoices().find((entry) => entry.voiceURI === voice) ?? null;
+  const matchedVoice =
+    speechSynthesis.getVoices().find((entry) => entry.voiceURI === voice) ?? null;
   const systemVoice =
     matchedVoice && matchesSystemVoiceLanguage(matchedVoice.lang, language) ? matchedVoice : null;
   // Chrome drops the events of an utterance nothing refers to.

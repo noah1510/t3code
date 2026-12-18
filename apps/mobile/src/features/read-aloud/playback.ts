@@ -7,7 +7,7 @@ import {
 } from "@t3tools/client-runtime/read-aloud";
 import { speakSpeechMath } from "@t3tools/client-runtime/voice-input";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
-import type { SpeakMath } from "@t3tools/shared/read-aloud";
+import { splitReadAloudSpans, type SpeakMath } from "@t3tools/shared/read-aloud";
 import { matchesSystemVoiceLanguage } from "@t3tools/shared/speech";
 import { getLocale, getMessages } from "gt-react-native";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -38,20 +38,41 @@ function watchForeground(settings: ReadAloudSettings) {
   return () => subscription.remove();
 }
 
-function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayback {
+function systemPlayback(
+  text: string,
+  settings: ReadAloudSettings,
+  initialOffset = 0,
+): SpeechPlayback {
+  const start = Math.max(0, Math.min(initialOffset, text.length));
+  let generation = 0;
   const speech = createSystemSpeech({
-    text,
+    text: text.slice(start),
     voice: JSON.stringify([settings.voice, settings.language]),
-    speakPiece: (piece, { onWord, onDone, onError }) =>
-      Speech.speak(piece, {
-        ...(settings.voice ? { voice: settings.voice } : {}),
-        ...(settings.language !== "auto" ? { language: settings.language } : {}),
-        rate: Platform.OS === "ios" ? appleSystemSpeechRate(settings.speed) : settings.speed,
-        useApplicationAudioSession: true,
-        onBoundary: (event: { charIndex: number }) => onWord(event.charIndex),
-        onDone,
-        onError,
-      }),
+    speakPiece: (piece, { onWord, onDone, onError }) => {
+      const current = generation;
+      const spans = splitReadAloudSpans(piece);
+      const speakSpan = (index: number) => {
+        const span = spans[index];
+        if (!span) {
+          if (current === generation) onDone();
+          return;
+        }
+        Speech.speak(span.text, {
+          ...(settings.voice ? { voice: settings.voice } : {}),
+          ...(settings.language !== "auto" ? { language: settings.language } : {}),
+          rate: Platform.OS === "ios" ? appleSystemSpeechRate(settings.speed) : settings.speed,
+          useApplicationAudioSession: true,
+          onBoundary: (event: { charIndex: number }) => {
+            if (current === generation) onWord(span.start + event.charIndex);
+          },
+          onDone: () => {
+            if (current === generation) speakSpan(index + 1);
+          },
+          onError,
+        });
+      };
+      speakSpan(0);
+    },
   });
   let started = false;
   const player = {
@@ -67,6 +88,7 @@ function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayba
     pause() {
       if (Platform.OS === "ios") void Speech.pause().catch(speech.fail);
       else {
+        generation++;
         speech.interrupt();
         void Speech.stop().catch(speech.fail);
       }
@@ -90,13 +112,17 @@ function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayba
     stop: () => {
       stopWatching();
       session.pause();
+      generation++;
       speech.interrupt();
       void Speech.stop().catch(() => {});
       speech.finish();
     },
     finished: speech.finished,
-    position: speech.position,
-    words: speech.words,
+    position: () => start + speech.position(),
+    words: (listener) =>
+      speech.words((word) =>
+        listener(word ? { ...word, start: start + word.start, end: start + word.end } : null),
+      ),
   };
 }
 
@@ -148,22 +174,49 @@ function prepareReadAloudMath(markdown: string): Promise<SpeakMath> | undefined 
   );
 }
 
+async function prepareSystemPlayback(
+  text: string,
+  settings: ReadAloudSettings,
+  signal: AbortSignal,
+  from?: number,
+) {
+  const voices =
+    settings.voice || Platform.OS === "android" ? await Speech.getAvailableVoicesAsync() : [];
+  signal.throwIfAborted();
+  const matchedVoice = voices.find((voice) => voice.identifier === settings.voice);
+  return systemPlayback(
+    text,
+    {
+      ...settings,
+      voice:
+        matchedVoice && matchesSystemVoiceLanguage(matchedVoice.language, settings.language)
+          ? matchedVoice.identifier
+          : "",
+    },
+    from,
+  );
+}
+
 export const readAloudController = createReadAloudController(
   async (text, settings, signal, from) => {
     if (settings.provider === "system") {
-      const voices =
-        settings.voice || Platform.OS === "android" ? await Speech.getAvailableVoicesAsync() : [];
-      signal.throwIfAborted();
-      const matchedVoice = voices.find((voice) => voice.identifier === settings.voice);
-      return systemPlayback(text, {
-        ...settings,
-        voice:
-          matchedVoice && matchesSystemVoiceLanguage(matchedVoice.language, settings.language)
-            ? matchedVoice.identifier
-            : "",
-      });
+      return prepareSystemPlayback(text, settings, signal, from);
     }
-    const speech = await environmentReadAloud.start(text, settings, signal, from);
+    let speech: Awaited<ReturnType<typeof environmentReadAloud.start>>;
+    try {
+      speech = await environmentReadAloud.start(text, settings, signal, from);
+    } catch (error) {
+      // Local speech models are unavailable on hosts such as android-arm64; fall back to device TTS.
+      if (settings.provider === "local" && !signal.aborted) {
+        return prepareSystemPlayback(
+          text,
+          { ...settings, provider: "system", environmentId: null, model: "", voice: "" },
+          signal,
+          from,
+        );
+      }
+      throw error;
+    }
     const rate = speech.rate(settings.speed);
     // AVPlayer needs a finite file to play at a rate other than 1×.
     const file =
