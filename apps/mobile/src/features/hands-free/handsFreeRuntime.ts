@@ -3,11 +3,18 @@ import { AsyncResult } from "effect/reactivity";
 import { getMessages, msg } from "gt-react-native";
 import { Platform } from "react-native";
 
+import { environmentCatalog } from "../../connection/catalog";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { mobilePreferencesAtom } from "../../state/preferences";
 import { environmentPresentations } from "../../state/presentation";
 import { environmentProjects } from "../../state/projects";
 import { environmentThreadShells } from "../../state/threads";
+import { savedConnectionsByIdAtom } from "../../state/use-remote-environment-registry";
+import { getTermuxBridgeStatus } from "../termux/nativeTermuxBridge";
+import {
+  ensureAndPairLocalTermuxServer,
+  hydrateTermuxAutoManageServer,
+} from "../termux/termuxLocalServer";
 import {
   buildAndroidAutoSnapshot,
   dispatchHandsFreeCarCommand,
@@ -246,6 +253,90 @@ export async function endHandsFreeSession(): Promise<void> {
   exit?.();
 }
 
+const BRIDGE_READY_PREFS_FALLBACK_MS = 2_000;
+
+function scheduleHeadlessTermuxLocalServer(): () => void {
+  if (Platform.OS !== "android") return () => {};
+  let cancelled = false;
+  let started = false;
+  let unsubscribeCatalog: (() => void) | null = null;
+
+  const tryStart = () => {
+    if (cancelled || started) return;
+    const catalog = appAtomRegistry.get(environmentCatalog.catalogValueAtom);
+    if (!catalog.isReady) return;
+    started = true;
+    unsubscribeCatalog?.();
+    unsubscribeCatalog = null;
+    void hydrateTermuxAutoManageServer().then((enabled) => {
+      if (cancelled || !enabled) return;
+      const status = getTermuxBridgeStatus();
+      if (!status.supported || !status.installed || !status.hasRunCommandPermission) {
+        return;
+      }
+      void ensureAndPairLocalTermuxServer({
+        startIfNotRunning: true,
+        autoStopOnClose: true,
+        savedConnectionsById: appAtomRegistry.get(savedConnectionsByIdAtom),
+      });
+    });
+  };
+
+  unsubscribeCatalog = appAtomRegistry.subscribe(environmentCatalog.catalogValueAtom, tryStart);
+  tryStart();
+
+  return () => {
+    cancelled = true;
+    unsubscribeCatalog?.();
+    unsubscribeCatalog = null;
+  };
+}
+
+/**
+ * Keeps the Android HeadlessJsTask alive while Android Auto is connected so React Native's
+ * JavaTimerManager stays active without MainActivity (cold start or locked phone screen).
+ */
+export function runHandsFreeAndroidAutoHeadlessSession(onFinished: () => void): () => void {
+  if (Platform.OS !== "android") {
+    onFinished();
+    return () => {};
+  }
+
+  installHandsFreeAndroidAutoBridge();
+  carConnected = isAndroidAutoConnected();
+
+  let done = false;
+  let unsubscribeConnection: (() => void) | null = null;
+  let stopTermuxBootstrap: (() => void) | null = null;
+
+  const cleanup = () => {
+    if (done) return;
+    done = true;
+    unsubscribeConnection?.();
+    unsubscribeConnection = null;
+    stopTermuxBootstrap?.();
+    stopTermuxBootstrap = null;
+  };
+
+  if (!carConnected) {
+    cleanup();
+    onFinished();
+    return () => {};
+  }
+
+  stopTermuxBootstrap = scheduleHeadlessTermuxLocalServer();
+  void republishHandsFreeAndroidAutoState(true);
+
+  unsubscribeConnection = subscribeAndroidAutoConnection((event) => {
+    if (!event.connected) {
+      cleanup();
+      onFinished();
+    }
+  });
+
+  return cleanup;
+}
+
 /**
  * Installs the root Android Auto & MediaSession bridge at app startup (including headless
  * cold-starts launched from the Android Auto display without MainActivity).
@@ -257,8 +348,30 @@ export function installHandsFreeAndroidAutoBridge(): () => void {
   bridgeInstalled = true;
   const session = getSharedHandsFreeSession();
   carConnected = isAndroidAutoConnected();
+  let bridgeSignalledReady = false;
   let disposed = false;
+  let readyFallbackTimer: ReturnType<typeof setTimeout> | null = null;
   let selectThreadRequest = 0;
+
+  const signalJsBridgeReady = () => {
+    if (bridgeSignalledReady) return;
+    bridgeSignalledReady = true;
+    if (readyFallbackTimer !== null) {
+      clearTimeout(readyFallbackTimer);
+      readyFallbackTimer = null;
+    }
+    // Push initial snapshot before signalling JS bridge readiness so CarScreen renders live data immediately.
+    void republishHandsFreeAndroidAutoState(true).then(() => {
+      if (!disposed) setAndroidAutoJsBridgeReady(true);
+    });
+  };
+
+  const maybeSignalJsBridgeReady = () => {
+    if (bridgeSignalledReady) return;
+    const preferencesResult = appAtomRegistry.get(mobilePreferencesAtom);
+    if (AsyncResult.isInitial(preferencesResult)) return;
+    signalJsBridgeReady();
+  };
 
   const commandHandlers: HandsFreeRuntimeCommandHandlers = {
     isEnabled: isHandsFreeLabsEnabled,
@@ -300,7 +413,11 @@ export function installHandsFreeAndroidAutoBridge(): () => void {
       if (!enabled && session.getSnapshot().phase !== "ready") {
         void session.stopAndResetToReady({ clearSubtitle: true });
       }
-      void republishHandsFreeAndroidAutoState();
+      if (!bridgeSignalledReady) {
+        maybeSignalJsBridgeReady();
+      } else {
+        void republishHandsFreeAndroidAutoState();
+      }
     }),
     appAtomRegistry.subscribe(environmentPresentations.presentationsAtom, () => {
       void republishHandsFreeAndroidAutoState();
@@ -323,14 +440,18 @@ export function installHandsFreeAndroidAutoBridge(): () => void {
     }),
   ];
 
-  // Push initial snapshot before signalling JS bridge readiness so CarScreen renders live data immediately.
-  void republishHandsFreeAndroidAutoState(true).then(() => {
-    if (!disposed) setAndroidAutoJsBridgeReady(true);
-  });
+  maybeSignalJsBridgeReady();
+  if (!bridgeSignalledReady) {
+    readyFallbackTimer = setTimeout(signalJsBridgeReady, BRIDGE_READY_PREFS_FALLBACK_MS);
+  }
 
   return () => {
     disposed = true;
     bridgeInstalled = false;
+    if (readyFallbackTimer !== null) {
+      clearTimeout(readyFallbackTimer);
+      readyFallbackTimer = null;
+    }
     setAndroidAutoJsBridgeReady(false);
     for (const unsubscribe of unsubscribers) {
       unsubscribe();
