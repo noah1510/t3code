@@ -31,6 +31,20 @@ class GoogleVoiceTranscriberTest {
   }
 
   @Test
+  fun resolvesExplicitSpeechLocalesAndPreservesMatchingSystemRegion() {
+    val us = Locale.forLanguageTag("en-US")
+    val austria = Locale.forLanguageTag("de-AT")
+    assertEquals("en-US", resolveSpeechLocale(null, us).toLanguageTag())
+    assertEquals("en-US", resolveSpeechLocale("auto", us).toLanguageTag())
+    assertEquals("de-DE", resolveSpeechLocale("de", us).toLanguageTag())
+    assertEquals("de-AT", resolveSpeechLocale("de", austria).toLanguageTag())
+    assertEquals("en-GB", resolveSpeechLocale("en-GB", us).toLanguageTag())
+    assertEquals("de-DE", resolveSpeechLocale("de_DE", us).toLanguageTag())
+    assertEquals("cmn-Hans-CN", resolveSpeechLocale("zh", us).toLanguageTag())
+    assertEquals("cmn-Hans-CN", resolveSpeechLocale("zh-CN", us).toLanguageTag())
+  }
+
+  @Test
   fun preservesUtterancesAndTheirSpacingWithoutDuplicatingHypotheses() = runBlocking {
     for ((finals, trailing, expected) in listOf(
       Triple(

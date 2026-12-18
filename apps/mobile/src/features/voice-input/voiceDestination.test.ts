@@ -1,8 +1,14 @@
+import { decodeSpeechPcmRequest } from "@t3tools/shared/speech";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Atom from "effect/reactivity/Atom";
 import { expect, it, vi } from "vite-plus/test";
 import { appAtomRegistry } from "../../state/atom-registry";
-import { chooseVoiceDestination, voiceGrantAtom, voiceRouteAtom } from "./voiceDestination";
+import {
+  chooseVoiceDestination,
+  resolveConfiguredVoiceTranscriber,
+  voiceGrantAtom,
+  voiceRouteAtom,
+} from "./voiceDestination";
 import { readVoiceGrant } from "./voiceGrantStorage";
 
 const mocks = vi.hoisted(() => ({
@@ -226,6 +232,58 @@ it("keeps local as the default and never reuses consent for an offline or resele
     expect(appAtomRegistry.get(voiceGrantAtom)).toBeNull();
     await expect(current!.prepare(options)).rejects.toThrow("Your transcription choice changed.");
   } finally {
+    unmount();
+    appAtomRegistry.reset();
+  }
+});
+
+it("sends the normalized speechLanguage option to environment and cloud transcription", async () => {
+  const unmount = appAtomRegistry.mount(voiceRouteAtom);
+  try {
+    const host = EnvironmentId.make("my-server");
+    const options = { signal: new AbortController().signal };
+
+    chooseVoiceDestination(host);
+    mocks.fetch.mockReset();
+    mocks.fetch
+      .mockResolvedValueOnce(
+        Response.json({
+          supported: true,
+          state: "ready",
+          modelId: "fixture",
+          model: "Fixture",
+          size: 1,
+          languages: ["en", "de"],
+          supportsLanguageDetection: true,
+          supportsStreaming: false,
+          supportsTranslation: false,
+          acceleration: "cpu",
+          modelUnloadTimeout: "never",
+          gpuDevices: [],
+          benchmarkTier: "cpu",
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ text: "Hallo" }));
+
+    const envTranscriber = resolveConfiguredVoiceTranscriber("de-DE")?.transcriber;
+    expect(envTranscriber).toBeTruthy();
+    const preparedEnv = await envTranscriber!.prepare(options);
+    await expect(preparedEnv.transcribe("file:///voice.m4a", options)).resolves.toBe("Hallo");
+    const envUploadBody = mocks.fetch.mock.lastCall![1]?.body as Uint8Array;
+    expect(decodeSpeechPcmRequest(envUploadBody).options.speechLanguage).toBe("de");
+
+    chooseVoiceDestination(host, "openai");
+    mocks.fetch.mockReset();
+    mocks.fetch
+      .mockResolvedValueOnce(Response.json({ openai: true, xai: false }))
+      .mockResolvedValueOnce(Response.json({ text: "Bonjour" }));
+    const cloudTranscriber = resolveConfiguredVoiceTranscriber("fr-FR")?.transcriber;
+    const preparedCloud = await cloudTranscriber!.prepare(options);
+    await expect(preparedCloud.transcribe("file:///voice.m4a", options)).resolves.toBe("Bonjour");
+    const cloudUploadBody = mocks.fetch.mock.lastCall![1]?.body as Uint8Array;
+    expect(decodeSpeechPcmRequest(cloudUploadBody).options.speechLanguage).toBe("fr");
+  } finally {
+    mocks.fetch.mockReset();
     unmount();
     appAtomRegistry.reset();
   }

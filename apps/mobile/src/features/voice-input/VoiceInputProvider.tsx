@@ -18,7 +18,11 @@ import {
   preferredMicrophoneInput,
   rememberMicrophones,
 } from "../../lib/microphonePriority";
-import { getLocalVoiceTranscriber } from "../../native/voiceTranscription";
+import { DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS } from "@t3tools/contracts/speech";
+import {
+  getLocalVoiceTranscriber,
+  getSupportedLocalVoiceLocales,
+} from "../../native/voiceTranscription";
 import { createVoiceRecorder } from "../../native/voiceRecorder";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { getNativeShowcaseScene } from "../showcase/nativeShowcaseScene";
@@ -33,6 +37,7 @@ import { VoiceInputSession } from "./voiceInputSession";
 import { createVoiceRecordingPermission } from "./voiceRecordingPermission";
 import {
   cloudVoiceKeysAtom,
+  resolveConfiguredVoiceTranscriber,
   voiceGrantAtom,
   voiceRouteAtom,
   voiceSpeechStatusAtom,
@@ -68,20 +73,38 @@ function keepScreenAwake(tag: string): () => void {
 export const deviceMicrophoneOrder = (saved?: ReadonlyArray<MicrophoneEntry>) =>
   microphoneOrder(saved, Platform.OS === "android" ? "android" : "ios");
 
-/**
- * "checking" until the first availability probe settles; re-probed on foreground. The Android
- * probe binds Google's speech service, so it waits until the launch splash is gone.
- */
-export const localVoiceTranscriberAtom = makePermissionStatusAtom<
-  VoiceTranscriber | null | "checking"
->({
-  label: "mobile:voice-input:transcriber",
-  initial: "checking",
-  read: async () => {
-    if (Platform.OS === "android") await whenLaunchSettled();
-    return getLocalVoiceTranscriber().catch(() => null);
-  },
+export const speechLanguageAtom = Atom.make((get) => {
+  const preferences = get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences) && preferences.value.speechLanguage
+    ? preferences.value.speechLanguage
+    : DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS.speechLanguage;
+}).pipe(Atom.keepAlive, Atom.withLabel("mobile:voice-input:speech-language"));
+
+export const localVoiceSupportedLocalesAtom = makePermissionStatusAtom<readonly string[]>({
+  label: "mobile:voice-input:supported-locales",
+  initial: [],
+  read: () => getSupportedLocalVoiceLocales().catch(() => []),
 }).pipe(Atom.keepAlive);
+
+const localVoiceTranscriberByLanguageAtom = Atom.family((language: string) =>
+  makePermissionStatusAtom<VoiceTranscriber | null | "checking">({
+    label: `mobile:voice-input:transcriber:${language}`,
+    initial: "checking",
+    read: async () => {
+      if (Platform.OS === "android") await whenLaunchSettled();
+      return getLocalVoiceTranscriber(language).catch(() => null);
+    },
+  }),
+);
+
+/**
+ * "checking" until the first availability probe settles; re-probed on foreground or language
+ * change. The Android probe binds Google's speech service, so it waits until the launch splash is
+ * gone.
+ */
+export const localVoiceTranscriberAtom = Atom.make((get) =>
+  get(localVoiceTranscriberByLanguageAtom(get(speechLanguageAtom))),
+).pipe(Atom.keepAlive, Atom.withLabel("mobile:voice-input:transcriber"));
 
 export const rawAudioChoiceAtom = Atom.make((get) => {
   const preferences = get(mobilePreferencesAtom);
@@ -174,8 +197,8 @@ export const voiceInputAtom = Atom.make((get) => {
     canStart: (rawAudio) =>
       rawAudio ? registry.get(rawAudioChoiceAtom) === true : registry.get(voiceInputAvailableAtom),
     getTranscriber: () => {
-      const route = registry.get(voiceRouteAtom);
-      if (route) return route.transcriber;
+      const configured = resolveConfiguredVoiceTranscriber(registry.get(speechLanguageAtom));
+      if (configured) return configured.transcriber;
       const transcriber = registry.get(localVoiceTranscriberAtom);
       return transcriber === "checking" ? null : transcriber;
     },

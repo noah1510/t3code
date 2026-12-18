@@ -8141,5 +8141,21 @@
   "a13cae311915834b": ["Started local T3 Code server in Termux and reconnected ", ["origin"], "."],
   "e9882b6a9df93e0a": ["Local T3 Code server (", ["origin"], ") is already running and connected."],
   "16f82ea13480b0ab": ["Local T3 Code server is not running on ", ["origin"], "."],
-  "e6dbbc5d6137fe29": "Stopped the managed local T3 Code server in Termux."
+  "e6dbbc5d6137fe29": "Stopped the managed local T3 Code server in Termux.",
+  "367d6eada6cd6d2e": "Auto-detect",
+  "b85ba380508d8652": [["model"], " detects the language automatically."],
+  "d05b9862a47ea56a": [["model"], " uses one fixed language."],
+  "366c2e196d62d437": "The provider detects your language automatically.",
+  "63a7ac4621bfa6f4": "Automatic uses your device’s language. The first use of a language may download it.",
+  "84e474aeafa24ef5": [["language"], " unavailable"],
+  "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "e8a547c694121ff3": ["Auto (", ["language"], ")"],
+  "44d69927a8fbc618": "Transcription language",
+  "31a6cfc48e099a26": "transcription language",
+  "6489cd14bb2b7ecf": "speech language",
+  "e2a11e151710aa7c": "voice language",
+  "845177f66a2eebea": "Auto",
+  "62e73a0258ffec13": "Search languages",
+  "531a19a580a8fbfc": [["count", "plural", { "one": ["Show all ", ["count"], " languages"], "other": ["Show all ", ["count"], " languages"] }]],
+  "2a1ab27527e7df85": "No language matches."
 }

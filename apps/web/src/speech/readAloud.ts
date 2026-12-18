@@ -9,6 +9,7 @@ import {
   type SpokenWord,
 } from "@t3tools/client-runtime/read-aloud";
 import { spokenWordAt } from "@t3tools/shared/read-aloud";
+import { matchesSystemVoiceLanguage } from "@t3tools/shared/speech";
 import { readPreparedConnection } from "../state/session";
 import { canCapturePlayback, playbackLevels } from "./playbackLevels";
 import { runEnvironmentSpeech } from "./runEnvironmentSpeech";
@@ -24,7 +25,9 @@ function systemPlayback(
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.rate = isAppleWebKit(navigator.userAgent) ? appleSystemSpeechRate(speed) : speed;
   if (language !== "auto") utterance.lang = language;
-  utterance.voice = speechSynthesis.getVoices().find((entry) => entry.voiceURI === voice) ?? null;
+  const matchedVoice = speechSynthesis.getVoices().find((entry) => entry.voiceURI === voice);
+  utterance.voice =
+    matchedVoice && matchesSystemVoiceLanguage(matchedVoice.lang, language) ? matchedVoice : null;
   let done: () => void = () => {};
   let reject: (error: Error) => void = () => {};
   const finished = new Promise<void>((resolve, fail) => {

@@ -133,6 +133,11 @@ const SETTINGS_SEARCH_TERMS = {
     msg("Local model"),
     msg("Word timing"),
     msg("Speech API key"),
+    msg({ context: "settings search keyword" })`transcription language`,
+    msg({ context: "settings search keyword" })`speech language`,
+    msg({ context: "settings search keyword" })`voice language`,
+    "asr",
+    "tts",
   ],
   SettingsTools: [
     "mcp",

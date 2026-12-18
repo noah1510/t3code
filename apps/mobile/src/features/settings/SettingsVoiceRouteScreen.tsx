@@ -41,6 +41,7 @@ import {
   VoiceStatusRow,
 } from "./VoiceModelSection";
 import { CloudVoiceChoice, CloudVoiceSheet, CloudVoiceStatus } from "./CloudVoiceSection";
+import { SpeechLanguageSection } from "./SpeechLanguageSection";
 import type { VoiceGrant } from "../voice-input/voiceGrantStorage";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ThreadSwipeable } from "../home/thread-swipe-actions";
@@ -338,6 +339,9 @@ export function SettingsVoiceRouteScreen() {
           >
             {status}
           </SettingsSection>
+        ) : null}
+        {!grant || (hasEnvironmentVoiceCapture && grantEnvironment) ? (
+          <SpeechLanguageSection destination={destination} />
         ) : null}
         {sheetEnvironment ? (
           <CloudVoiceSheet

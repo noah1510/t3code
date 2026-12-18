@@ -45,7 +45,9 @@ export function CatalogPicker<Entry extends CatalogEntry>({
   const needle = foldSearchText(query.trim());
   const selected = items.find((entry) => entry.id === value);
   const matches = items.filter((entry) =>
-    foldSearchText(`${entry.name} ${entry.id}`).includes(needle),
+    foldSearchText(`${entry.name} ${entry.id} ${describe ? (describe(entry) ?? "") : ""}`).includes(
+      needle,
+    ),
   );
   const shown = showAll ? matches : matches.slice(0, SHOWN_ROWS);
   const row = (entry: Entry) => {

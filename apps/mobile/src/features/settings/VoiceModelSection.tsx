@@ -12,7 +12,11 @@ import {
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentSpeechModel, SpeechBenchmarkTier } from "@t3tools/contracts/speech";
-import { chooseSetupSpeechModel, speechModelDownloadPercent } from "@t3tools/shared/speech";
+import {
+  baseSpeechLanguageCode,
+  chooseSetupSpeechModel,
+  speechModelDownloadPercent,
+} from "@t3tools/shared/speech";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ReactNode, useEffect, useState } from "react";
 import { Platform, Text as NativeText, View } from "react-native";
@@ -29,6 +33,7 @@ import { Progress } from "../../components/ui/Progress";
 import { formatBytes } from "@t3tools/shared/formatBytes";
 import { useEnvironmentScope } from "../../state/session";
 import { SettingsSection } from "./components/SettingsSection";
+import { speechLanguageAtom } from "../voice-input/VoiceInputProvider";
 import {
   runSpeech,
   voiceConnectionAtom,
@@ -135,6 +140,8 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
 
 export type VoiceModels = ReturnType<typeof useVoiceModels>;
 
+import { compareLanguageLabels, languageLabel } from "./languageLabel";
+export { compareLanguageLabels, languageLabel };
 function ModelStats(props: { readonly model: EnvironmentSpeechModel; readonly language: string }) {
   const { model, language } = props;
   const locale = useLocale();
@@ -394,6 +401,14 @@ export function ModelMemorySection(props: {
 export const deviceSpeechLanguage = () =>
   new Intl.DateTimeFormat().resolvedOptions().locale.split("-")[0]!.toLowerCase();
 
+/** The user's configured transcription language, falling back to the device's language on `"auto"`. */
+export function usePreferredSpeechLanguage() {
+  const preference = useAtomValue(speechLanguageAtom);
+  if (preference === "auto") return deviceSpeechLanguage();
+  const base = baseSpeechLanguageCode(preference);
+  return base === "auto" ? deviceSpeechLanguage() : base;
+}
+
 /** A row that only reports, styled like the pressable rows around it. */
 export function VoiceStatusRow(props: Parameters<typeof ListRowLayout>[0]) {
   return (
@@ -412,7 +427,7 @@ export function EnvironmentVoiceStatus(props: {
   const navigation = useNavigation();
   const voice = useVoiceModels(props.environmentId, props.label);
   const { status } = voice;
-  const language = deviceSpeechLanguage();
+  const language = usePreferredSpeechLanguage();
   const openModels = () =>
     navigation.navigate("SettingsVoiceModels", { environmentId: props.environmentId });
   if (!voice.connection || !status || !status.supported)

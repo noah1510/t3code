@@ -182,4 +182,21 @@ describe("getLocalVoiceTranscriber", () => {
       );
     },
   );
+
+  it("uses an explicit speech language instead of falling back to system locales", async () => {
+    useLanguages(["en-US", "de-AT"], "en-US");
+    mocks.prepare.mockImplementation(async (candidate) => candidate);
+
+    const transcriber = (await getLocalVoiceTranscriber("de"))!;
+    const prepared = await transcriber.prepare({ signal: new AbortController().signal });
+    expect(
+      await prepared.transcribe("file:///voice.m4a", { signal: new AbortController().signal }),
+    ).toBe("Hej världen.");
+    expect(mocks.prepare).toHaveBeenCalledWith("de-AT");
+
+    mocks.prepare.mockClear();
+    const french = (await getLocalVoiceTranscriber("fr-FR"))!;
+    await french.prepare({ signal: new AbortController().signal });
+    expect(mocks.prepare).toHaveBeenCalledWith("fr-FR");
+  });
 });

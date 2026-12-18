@@ -74,6 +74,13 @@ import { useCloudRead } from "./CloudVoiceConfiguration";
 import { CatalogCombobox } from "./CatalogCombobox";
 import { ModelCatalogToolbar } from "./ModelCatalogToolbar";
 import { orderSpeechLanguages, useSpeechModelSizeFormatter } from "./SpeechModelComparison";
+import {
+  cloudSpeechLanguages,
+  extractSystemVoiceLanguages,
+  filterSystemVoicesByLanguage,
+  matchesSystemVoiceLanguage,
+} from "@t3tools/shared/speech";
+import { compareLanguageLabels, languageLabel } from "./SpeechLanguageSelect";
 import { preferredSpeechLanguages } from "../../speech/preferredSpeechLanguages";
 import { ReadAloudKeyDialog } from "./ReadAloudKeyDialog";
 import { SpeechProviderIcon } from "./SpeechProviderIcon";
@@ -576,6 +583,7 @@ function DeviceSelectionLock({ children }: { children: ReactNode }) {
 
 export function ReadAloudSettingsSection() {
   const gt = useGT();
+  const locale = useLocale();
   const speedFormat = new Intl.NumberFormat(useFormattingLocale());
   const settings = useClientSettings((value) => value.readAloud);
   const { environments } = useEnvironments();
@@ -661,9 +669,21 @@ export function ReadAloudSettingsSection() {
     return () => abort.abort();
   }, [prepared, remote, settings.provider, catalogKey, catalogVersion]);
   const modelEntry = catalog.models.find((entry) => entry.id === model);
+  const mappedSystemVoices = systemVoices.map((voice) => ({
+    id: voice.voiceURI,
+    name: voice.name,
+    language: voice.lang,
+  }));
+  const extractedSystemLanguages = extractSystemVoiceLanguages(
+    mappedSystemVoices,
+    settings.language,
+  );
+  const systemLanguages = (
+    extractedSystemLanguages.length > 0 ? extractedSystemLanguages : cloudSpeechLanguages.languages
+  ).toSorted((left, right) => compareLanguageLabels(left, right, locale));
   const voices =
     settings.provider === "system"
-      ? systemVoices.map((voice) => ({ id: voice.voiceURI, name: voice.name }))
+      ? filterSystemVoicesByLanguage(mappedSystemVoices, settings.language)
       : (modelEntry?.voices ?? []).map((voice) => ({
           id: voice,
           name: modelEntry?.voiceNames?.[voice] ?? voice,
@@ -912,6 +932,42 @@ export function ReadAloudSettingsSection() {
                     label={gt`Read-aloud model`}
                     placeholder={gt`Search speech models`}
                     empty={<T>No speech model matches.</T>}
+                  />
+                </div>
+              }
+            />
+          )}
+          {settings.provider === "system" && (
+            <SettingsRow
+              title={gt`Language`}
+              description={gt`Automatic uses your browser’s default language.`}
+              control={
+                <div className="w-64 max-w-full">
+                  <CatalogCombobox
+                    items={[
+                      { id: "auto", name: gt({ context: "automatic language detection" })`Auto` },
+                      ...systemLanguages.map((code) => ({
+                        id: code,
+                        name: languageLabel(code, locale),
+                      })),
+                    ]}
+                    value={settings.language}
+                    onChange={(next) => {
+                      if (!next || next === settings.language) return;
+                      const currentVoice = systemVoices.find(
+                        (voice) => voice.voiceURI === settings.voice,
+                      );
+                      const keepVoice =
+                        !settings.voice ||
+                        next === "auto" ||
+                        (currentVoice !== undefined &&
+                          matchesSystemVoiceLanguage(currentVoice.lang, next));
+                      change({ language: next, ...(keepVoice ? {} : { voice: "" }) });
+                    }}
+                    label={gt`Read-aloud language`}
+                    placeholder={gt`Search languages`}
+                    empty={<T>No language matches.</T>}
+                    showIds={false}
                   />
                 </div>
               }
