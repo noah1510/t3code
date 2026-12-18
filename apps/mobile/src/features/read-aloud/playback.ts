@@ -6,7 +6,7 @@ import {
 } from "@t3tools/client-runtime/read-aloud";
 import { speakSpeechMath } from "@t3tools/client-runtime/voice-input";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
-import { spokenWordAt, type SpeakMath } from "@t3tools/shared/read-aloud";
+import { splitReadAloudSpans, spokenWordAt, type SpeakMath } from "@t3tools/shared/read-aloud";
 import { matchesSystemVoiceLanguage } from "@t3tools/shared/speech";
 import { getLocale, getMessages } from "gt-react-native";
 import { AsyncResult } from "effect/reactivity";
@@ -36,7 +36,11 @@ function watchForeground(settings: ReadAloudSettings) {
   return () => subscription.remove();
 }
 
-function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayback {
+function systemPlayback(
+  text: string,
+  settings: ReadAloudSettings,
+  initialOffset = 0,
+): SpeechPlayback {
   let done: () => void = () => {};
   let fail: (error: Error) => void = () => {};
   const finished = new Promise<void>((resolve, reject) => {
@@ -44,9 +48,40 @@ function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayba
     fail = reject;
   });
   let started = false;
-  let offset = 0;
+  let offset = Math.max(0, Math.min(initialOffset, text.length));
   let generation = 0;
   const listeners = new Set<(word: SpokenWord | null) => void>();
+  const speakFromOffset = (current: number) => {
+    const start = offset;
+    const spans = splitReadAloudSpans(text.slice(start));
+    const span = spans[0];
+    if (!span) {
+      if (current === generation) done();
+      return;
+    }
+    const spanStart = start + span.start;
+    Speech.speak(span.text, {
+      ...(settings.voice ? { voice: settings.voice } : {}),
+      ...(settings.language !== "auto" ? { language: settings.language } : {}),
+      rate: settings.speed,
+      useApplicationAudioSession: true,
+      onBoundary: (event: { charIndex: number }) => {
+        if (current !== generation) return;
+        offset = spanStart + event.charIndex;
+        const word = spokenWordAt(text, offset);
+        for (const listener of listeners) listener(word);
+      },
+      onDone: () => {
+        if (current !== generation) return;
+        offset = spanStart + span.text.length;
+        if (spans.length > 1) speakFromOffset(current);
+        else done();
+      },
+      onError: (error) => {
+        if (current === generation) fail(error);
+      },
+    });
+  };
   const player = {
     play() {
       if (pauseInBackground(settings)) return;
@@ -55,26 +90,7 @@ function systemPlayback(text: string, settings: ReadAloudSettings): SpeechPlayba
         return;
       }
       started = true;
-      const current = ++generation;
-      const start = offset;
-      Speech.speak(text.slice(start), {
-        ...(settings.voice ? { voice: settings.voice } : {}),
-        ...(settings.language !== "auto" ? { language: settings.language } : {}),
-        rate: settings.speed,
-        useApplicationAudioSession: true,
-        onBoundary: (event: { charIndex: number }) => {
-          if (current !== generation) return;
-          offset = start + event.charIndex;
-          const word = spokenWordAt(text, offset);
-          for (const listener of listeners) listener(word);
-        },
-        onDone: () => {
-          if (current === generation) done();
-        },
-        onError: (error) => {
-          if (current === generation) fail(error);
-        },
-      });
+      speakFromOffset(++generation);
     },
     pause() {
       if (Platform.OS === "ios") void Speech.pause().catch(fail);
@@ -164,22 +180,49 @@ function prepareReadAloudMath(markdown: string): Promise<SpeakMath> | undefined 
   );
 }
 
+async function prepareSystemPlayback(
+  text: string,
+  settings: ReadAloudSettings,
+  signal: AbortSignal,
+  from?: number,
+) {
+  const voices =
+    settings.voice || Platform.OS === "android" ? await Speech.getAvailableVoicesAsync() : [];
+  signal.throwIfAborted();
+  const matchedVoice = voices.find((voice) => voice.identifier === settings.voice);
+  return systemPlayback(
+    text,
+    {
+      ...settings,
+      voice:
+        matchedVoice && matchesSystemVoiceLanguage(matchedVoice.language, settings.language)
+          ? matchedVoice.identifier
+          : "",
+    },
+    from,
+  );
+}
+
 export const readAloudController = createReadAloudController(
   async (text, settings, signal, from) => {
     if (settings.provider === "system") {
-      const voices =
-        settings.voice || Platform.OS === "android" ? await Speech.getAvailableVoicesAsync() : [];
-      signal.throwIfAborted();
-      const matchedVoice = voices.find((voice) => voice.identifier === settings.voice);
-      return systemPlayback(text, {
-        ...settings,
-        voice:
-          matchedVoice && matchesSystemVoiceLanguage(matchedVoice.language, settings.language)
-            ? matchedVoice.identifier
-            : "",
-      });
+      return prepareSystemPlayback(text, settings, signal, from);
     }
-    const speech = await environmentReadAloud.start(text, settings, signal, from);
+    let speech: Awaited<ReturnType<typeof environmentReadAloud.start>>;
+    try {
+      speech = await environmentReadAloud.start(text, settings, signal, from);
+    } catch (error) {
+      // Local speech models are unavailable on hosts such as android-arm64; fall back to device TTS.
+      if (settings.provider === "local" && !signal.aborted) {
+        return prepareSystemPlayback(
+          text,
+          { ...settings, provider: "system", environmentId: null, model: "", voice: "" },
+          signal,
+          from,
+        );
+      }
+      throw error;
+    }
     const rate = speech.rate(settings.speed);
     // AVPlayer plays a stream of unknown length only at 1×, so iOS waits for the whole speech
     // to play it faster or slower.
