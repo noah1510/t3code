@@ -78,6 +78,45 @@ class HandsFreeAndroidAutoTest {
   }
 
   @Test
+  fun carSessionStartStillArmsBootstrapWhenJsIsAlreadyAttached() {
+    val context = RuntimeEnvironment.getApplication()
+    var bootstrapCalls = 0
+    HandsFreeCarBridge.runtimeBootstrapper = {
+      bootstrapCalls += 1
+      true
+    }
+    HandsFreeCarBridge.setJsAttached(true)
+
+    HandsFreeCarBridge.onCarSessionStarted(context)
+
+    assertEquals(1, bootstrapCalls)
+    assertTrue(HandsFreeCarBridge.isCarConnected())
+
+    HandsFreeCarBridge.onCarSessionStopped(context)
+    assertFalse(HandsFreeCarBridge.isCarConnected())
+  }
+
+  @Test
+  fun mediaBrowserPlayCommandStartsCarSessionAndBootstrapsWhenCold() {
+    var bootstrapCalls = 0
+    HandsFreeCarBridge.runtimeBootstrapper = {
+      bootstrapCalls += 1
+      true
+    }
+
+    val controller = Robolectric.buildService(HandsFreeMediaBrowserService::class.java)
+    val service = controller.create().get()
+
+    service.handlePlayFromMediaId(HandsFreeMediaBrowserService.ITEM_SPEAK)
+
+    assertTrue(HandsFreeCarBridge.isCarConnected())
+    assertEquals(1, bootstrapCalls)
+
+    controller.destroy()
+    assertFalse(HandsFreeCarBridge.isCarConnected())
+  }
+
+  @Test
   fun carScreenShowsConnectingStateBeforeJsAttachesAndDisabledStateWhenLabsOff() {
     val context = RuntimeEnvironment.getApplication()
     val carContext = TestCarContext.createCarContext(context)

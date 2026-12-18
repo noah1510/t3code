@@ -63,16 +63,22 @@ class HandsFreeMediaBrowserService : MediaBrowserServiceCompat() {
     clientUid: Int,
     rootHints: Bundle?,
   ): BrowserRoot {
-    if (!notifiedCarStart) {
-      notifiedCarStart = true
-      HandsFreeCarBridge.onCarSessionStarted(applicationContext)
-    }
+    ensureCarSessionActive()
     val extras = Bundle().apply {
       putBoolean(CONTENT_STYLE_SUPPORTED, true)
       putInt(CONTENT_STYLE_BROWSABLE_HINT, CONTENT_STYLE_LIST_ITEM_HINT_VALUE)
       putInt(CONTENT_STYLE_PLAYABLE_HINT, CONTENT_STYLE_LIST_ITEM_HINT_VALUE)
     }
     return BrowserRoot(ROOT_ID, extras)
+  }
+
+  private fun ensureCarSessionActive() {
+    if (!notifiedCarStart) {
+      notifiedCarStart = true
+      HandsFreeCarBridge.onCarSessionStarted(applicationContext)
+    } else if (!HandsFreeCarBridge.isJsAttached()) {
+      HandsFreeCarBridge.ensureReactRuntimeStarted(applicationContext)
+    }
   }
 
   override fun onLoadChildren(
@@ -162,6 +168,7 @@ class HandsFreeMediaBrowserService : MediaBrowserServiceCompat() {
 
   private fun createCallback(): MediaSessionCompat.Callback {
     val baseCallback = HandsFreeForegroundService.createMediaSessionCallback { command, payload ->
+      ensureCarSessionActive()
       HandsFreeCarBridge.dispatchCommand(command, payload + ("source" to "android_auto_media"))
     }
     return object : MediaSessionCompat.Callback() {
@@ -172,6 +179,7 @@ class HandsFreeMediaBrowserService : MediaBrowserServiceCompat() {
         baseCallback.onMediaButtonEvent(mediaButtonEvent)
 
       override fun onSkipToNext() {
+        ensureCarSessionActive()
         HandsFreeCarBridge.dispatchCommand("reset_topic", mapOf("source" to "android_auto_media"))
       }
 
@@ -186,6 +194,7 @@ class HandsFreeMediaBrowserService : MediaBrowserServiceCompat() {
   }
 
   internal fun handleCustomAction(action: String?) {
+    ensureCarSessionActive()
     when (action) {
       CUSTOM_ACTION_TOGGLE_MUTE -> {
         HandsFreeCarBridge.dispatchCommand("toggle_mute", mapOf("source" to "android_auto_media"))
@@ -198,6 +207,7 @@ class HandsFreeMediaBrowserService : MediaBrowserServiceCompat() {
 
   internal fun handlePlayFromMediaId(mediaId: String?) {
     if (mediaId.isNullOrBlank()) return
+    ensureCarSessionActive()
     when {
       mediaId == ITEM_SPEAK -> {
         HandsFreeCarBridge.dispatchCommand("primary_tap", mapOf("source" to "android_auto_media"))

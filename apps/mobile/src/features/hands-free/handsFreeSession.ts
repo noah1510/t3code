@@ -18,6 +18,7 @@ import { AsyncResult } from "effect/reactivity";
 import {
   AudioModule,
   RecordingPresets,
+  getRecordingPermissionsAsync,
   requestRecordingPermissionsAsync,
   type AudioRecorder,
 } from "expo-audio";
@@ -409,7 +410,12 @@ export class HandsFreeSession {
       await this.stopTtsCleanly();
       if (this.disposed || gen !== this.generation) return;
 
-      const permission = await requestRecordingPermissionsAsync();
+      // Check existing permission first so headless Android Auto sessions never require an Activity
+      // when RECORD_AUDIO is already granted.
+      let permission = await getRecordingPermissionsAsync().catch(() => ({ granted: false }));
+      if (!permission.granted) {
+        permission = await requestRecordingPermissionsAsync().catch(() => ({ granted: false }));
+      }
       if (this.disposed || gen !== this.generation) return;
       if (!permission.granted) {
         await playHandsFreeCue("error");
