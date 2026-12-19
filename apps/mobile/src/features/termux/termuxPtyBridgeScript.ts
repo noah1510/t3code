@@ -4,11 +4,14 @@ export const TERMUX_PREFIX = "/data/data/com.termux/files/usr";
 export const TERMUX_HOME = "/data/data/com.termux/files/home";
 export const TERMUX_BASH_PATH = `${TERMUX_PREFIX}/bin/bash`;
 export const TERMUX_PYTHON_PATH = `${TERMUX_PREFIX}/bin/python3`;
+export const TERMUX_WAKE_LOCK_PATH = `${TERMUX_PREFIX}/bin/termux-wake-lock`;
+export const TERMUX_WAKE_UNLOCK_PATH = `${TERMUX_PREFIX}/bin/termux-wake-unlock`;
 
 export const DEFAULT_TERMUX_BRIDGE_PORT = 47321;
 export const DEFAULT_TERMUX_T3_SERVER_PORT = 3773;
 export const TERMUX_BRIDGE_PID_FILE = `${TERMUX_HOME}/.t3-termux-bridge.pid`;
 export const TERMUX_MANAGED_SERVER_PID_FILE = `${TERMUX_HOME}/.t3-termux-managed-server.pid`;
+export const TERMUX_WAKE_LOCK_MARKER_FILE = `${TERMUX_HOME}/.t3-termux-wake-lock`;
 
 /**
  * Zero-dependency Python 3 stdlib localhost WebSocket PTY bridge for Termux.
@@ -615,6 +618,38 @@ function buildTermuxT3CliRunnerSnippet(): string {
   ].join("\n");
 }
 
+function buildTermuxWakeLockAcquireSnippet(): string {
+  return [
+    `WAKE_LOCK_FILE=${shellSingleQuote(TERMUX_WAKE_LOCK_MARKER_FILE)}`,
+    "acquire_wake_lock() {",
+    `  if [ -x ${shellSingleQuote(TERMUX_WAKE_LOCK_PATH)} ]; then`,
+    `    if ${shellSingleQuote(TERMUX_WAKE_LOCK_PATH)} >/dev/null 2>&1; then`,
+    '      : > "$WAKE_LOCK_FILE" 2>/dev/null || true',
+    "    fi",
+    "  elif command -v termux-wake-lock >/dev/null 2>&1; then",
+    "    if termux-wake-lock >/dev/null 2>&1; then",
+    '      : > "$WAKE_LOCK_FILE" 2>/dev/null || true',
+    "    fi",
+    "  fi",
+    "}",
+  ].join("\n");
+}
+
+function buildTermuxWakeLockReleaseSnippet(): string {
+  return [
+    `WAKE_LOCK_FILE=${shellSingleQuote(TERMUX_WAKE_LOCK_MARKER_FILE)}`,
+    "release_wake_lock() {",
+    '  if [ ! -f "$WAKE_LOCK_FILE" ]; then return 0; fi',
+    '  rm -f "$WAKE_LOCK_FILE"',
+    `  if [ -x ${shellSingleQuote(TERMUX_WAKE_UNLOCK_PATH)} ]; then`,
+    `    ${shellSingleQuote(TERMUX_WAKE_UNLOCK_PATH)} >/dev/null 2>&1 || true`,
+    "  elif command -v termux-wake-unlock >/dev/null 2>&1; then",
+    "    termux-wake-unlock >/dev/null 2>&1 || true",
+    "  fi",
+    "}",
+  ].join("\n");
+}
+
 export function buildTermuxT3ServerLaunchCommand(options?: {
   readonly port?: number;
   readonly workdir?: string;
@@ -623,10 +658,35 @@ export function buildTermuxT3ServerLaunchCommand(options?: {
   const workdir = options?.workdir?.trim() || TERMUX_HOME;
   const command = [
     buildTermuxT3CliRunnerSnippet(),
+    buildTermuxWakeLockAcquireSnippet(),
     `PID_FILE=${shellSingleQuote(TERMUX_MANAGED_SERVER_PID_FILE)}`,
-    'if [ -f "$PID_FILE" ]; then old_pid="$(cat "$PID_FILE" 2>/dev/null || true)"; if [[ "$old_pid" =~ ^[0-9]+$ ]] && kill -0 "$old_pid" 2>/dev/null; then exit 0; fi; fi',
+    'if [ -f "$PID_FILE" ]; then old_pid="$(cat "$PID_FILE" 2>/dev/null || true)"; if [[ "$old_pid" =~ ^[0-9]+$ ]] && kill -0 "$old_pid" 2>/dev/null; then acquire_wake_lock; exit 0; fi; fi',
+    "acquire_wake_lock",
     'echo $$ > "$PID_FILE"',
     `run_t3 serve --host 127.0.0.1 --port ${String(port)}`,
+  ].join("\n");
+
+  return {
+    commandPath: TERMUX_BASH_PATH,
+    arguments: ["-c", command],
+    workdir,
+    background: true,
+    waitForResult: false,
+  };
+}
+
+export function buildTermuxT3WakeLockEnsureCommand(options?: {
+  readonly workdir?: string;
+}): TermuxRunCommandOptions {
+  const workdir = options?.workdir?.trim() || TERMUX_HOME;
+  const command = [
+    `export PATH="${TERMUX_PREFIX}/bin:$PATH"`,
+    buildTermuxWakeLockAcquireSnippet(),
+    `PID_FILE=${shellSingleQuote(TERMUX_MANAGED_SERVER_PID_FILE)}`,
+    'if [ ! -f "$PID_FILE" ]; then exit 0; fi',
+    'pid="$(cat "$PID_FILE" 2>/dev/null || true)"',
+    'if [[ ! "$pid" =~ ^[0-9]+$ ]] || ! kill -0 "$pid" 2>/dev/null; then exit 0; fi',
+    "acquire_wake_lock",
   ].join("\n");
 
   return {
@@ -643,6 +703,8 @@ export function buildTermuxT3ServerStopCommand(options?: {
 }): TermuxRunCommandOptions {
   const workdir = options?.workdir?.trim() || TERMUX_HOME;
   const command = [
+    `export PATH="${TERMUX_PREFIX}/bin:$PATH"`,
+    buildTermuxWakeLockReleaseSnippet(),
     "stop_pid_file() {",
     '  local file="$1"',
     '  if [ ! -f "$file" ]; then return 0; fi',
@@ -660,6 +722,7 @@ export function buildTermuxT3ServerStopCommand(options?: {
     "}",
     `stop_pid_file ${shellSingleQuote(TERMUX_MANAGED_SERVER_PID_FILE)}`,
     `stop_pid_file ${shellSingleQuote(TERMUX_BRIDGE_PID_FILE)}`,
+    "release_wake_lock",
   ].join("\n");
 
   return {
