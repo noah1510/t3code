@@ -280,6 +280,8 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`background compaction`,
     msg("Fold background updates"),
     msg("Delete old tool calls"),
+    "termux",
+    msg({ context: "settings search keyword" })`local shell`,
   ],
   SettingsEnvironmentMaintenance: [
     msg({ context: "settings search keyword" })`updates`,
