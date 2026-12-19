@@ -7,6 +7,8 @@ export const TERMUX_PYTHON_PATH = `${TERMUX_PREFIX}/bin/python3`;
 
 export const DEFAULT_TERMUX_BRIDGE_PORT = 47321;
 export const DEFAULT_TERMUX_T3_SERVER_PORT = 3773;
+export const TERMUX_BRIDGE_PID_FILE = `${TERMUX_HOME}/.t3-termux-bridge.pid`;
+export const TERMUX_MANAGED_SERVER_PID_FILE = `${TERMUX_HOME}/.t3-termux-managed-server.pid`;
 
 /**
  * Zero-dependency Python 3 stdlib localhost WebSocket PTY bridge for Termux.
@@ -595,6 +597,24 @@ export function buildTermuxBridgeLaunchCommand(options: {
   };
 }
 
+function buildTermuxT3CliRunnerSnippet(): string {
+  return [
+    `export PATH="$HOME/.local/bin:${TERMUX_PREFIX}/bin:$PATH"`,
+    "run_t3() {",
+    "  if command -v t3 >/dev/null 2>&1; then",
+    '    exec t3 "$@"',
+    '  elif [ -x "$HOME/.local/bin/t3" ]; then',
+    '    exec "$HOME/.local/bin/t3" "$@"',
+    '  elif [ -f "$HOME/t3code/apps/server/src/bin.ts" ]; then',
+    '    cd "$HOME/t3code" && exec node apps/server/src/bin.ts "$@"',
+    "  else",
+    '    echo "t3 CLI not found in Termux" >&2',
+    "    exit 127",
+    "  fi",
+    "}",
+  ].join("\n");
+}
+
 export function buildTermuxT3ServerLaunchCommand(options?: {
   readonly port?: number;
   readonly workdir?: string;
@@ -602,16 +622,75 @@ export function buildTermuxT3ServerLaunchCommand(options?: {
   const port = options?.port ?? DEFAULT_TERMUX_T3_SERVER_PORT;
   const workdir = options?.workdir?.trim() || TERMUX_HOME;
   const command = [
-    `if command -v t3 >/dev/null 2>&1; then exec t3 --host 127.0.0.1 --port ${String(port)}; fi`,
-    `if [ -x "$HOME/t3code/apps/server/src/bin.ts" ]; then cd "$HOME/t3code" && exec node apps/server/src/bin.ts --host 127.0.0.1 --port ${String(port)}; fi`,
-    'echo "t3 CLI not found in PATH" >&2; exit 127',
+    buildTermuxT3CliRunnerSnippet(),
+    `PID_FILE=${shellSingleQuote(TERMUX_MANAGED_SERVER_PID_FILE)}`,
+    'if [ -f "$PID_FILE" ]; then old_pid="$(cat "$PID_FILE" 2>/dev/null || true)"; if [[ "$old_pid" =~ ^[0-9]+$ ]] && kill -0 "$old_pid" 2>/dev/null; then exit 0; fi; fi',
+    'echo $$ > "$PID_FILE"',
+    `run_t3 serve --host 127.0.0.1 --port ${String(port)}`,
   ].join("\n");
 
   return {
     commandPath: TERMUX_BASH_PATH,
-    arguments: ["-lc", command],
+    arguments: ["-c", command],
     workdir,
     background: true,
     waitForResult: false,
+  };
+}
+
+export function buildTermuxT3ServerStopCommand(options?: {
+  readonly workdir?: string;
+}): TermuxRunCommandOptions {
+  const workdir = options?.workdir?.trim() || TERMUX_HOME;
+  const command = [
+    "stop_pid_file() {",
+    '  local file="$1"',
+    '  if [ ! -f "$file" ]; then return 0; fi',
+    "  local pid",
+    '  pid="$(cat "$file" 2>/dev/null || true)"',
+    '  rm -f "$file"',
+    '  if [[ ! "$pid" =~ ^[0-9]+$ ]]; then return 0; fi',
+    '  if ! kill -0 "$pid" 2>/dev/null; then return 0; fi',
+    '  kill -TERM "$pid" 2>/dev/null || true',
+    "  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do",
+    '    if ! kill -0 "$pid" 2>/dev/null; then return 0; fi',
+    "    sleep 0.2",
+    "  done",
+    '  kill -KILL "$pid" 2>/dev/null || true',
+    "}",
+    `stop_pid_file ${shellSingleQuote(TERMUX_MANAGED_SERVER_PID_FILE)}`,
+    `stop_pid_file ${shellSingleQuote(TERMUX_BRIDGE_PID_FILE)}`,
+  ].join("\n");
+
+  return {
+    commandPath: TERMUX_BASH_PATH,
+    arguments: ["-c", command],
+    workdir,
+    background: true,
+    waitForResult: false,
+  };
+}
+
+export function buildTermuxT3PairingCommand(options?: {
+  readonly origin?: string;
+  readonly label?: string;
+  readonly workdir?: string;
+  readonly timeoutMs?: number;
+}): TermuxRunCommandOptions {
+  const origin = options?.origin?.trim() || `http://127.0.0.1:${DEFAULT_TERMUX_T3_SERVER_PORT}`;
+  const label = options?.label?.trim() || "Android (Termux)";
+  const workdir = options?.workdir?.trim() || TERMUX_HOME;
+  const command = [
+    buildTermuxT3CliRunnerSnippet(),
+    `run_t3 auth pairing create --base-url ${shellSingleQuote(origin)} --label ${shellSingleQuote(label)} --json`,
+  ].join("\n");
+
+  return {
+    commandPath: TERMUX_BASH_PATH,
+    arguments: ["-c", command],
+    workdir,
+    background: true,
+    waitForResult: true,
+    timeoutMs: options?.timeoutMs ?? 20_000,
   };
 }

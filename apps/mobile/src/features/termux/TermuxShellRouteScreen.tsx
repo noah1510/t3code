@@ -37,6 +37,7 @@ import {
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { SettingsRow } from "../settings/components/SettingsRow";
 import { SettingsSection } from "../settings/components/SettingsSection";
+import { SettingsSwitchRow } from "../settings/components/SettingsSwitchRow";
 import { TerminalSurface, type TerminalSurfaceHandle } from "../terminal/NativeTerminalSurface";
 import { getMobileTerminalTheme } from "../terminal/terminalTheme";
 import { openAppPermissionSettings, openTermuxApp } from "./nativeTermuxBridge";
@@ -213,10 +214,25 @@ export function TermuxShellRouteScreen() {
               },
               {
                 id: "termux-start-server",
-                title: gt`Start local T3 server`,
+                title: session.isLocalhostConnected
+                  ? gt`Start / reconnect localhost server`
+                  : session.isConnectingLocalServer
+                    ? gt`Connecting local T3 server…`
+                    : gt`Start & add localhost server`,
                 icon: "desktopcomputer",
+                disabled: session.isConnectingLocalServer,
                 onPress: () => {
                   void session.startLocalT3Server();
+                },
+              },
+              {
+                id: "termux-stop-server",
+                title: gt`Stop local T3 server`,
+                icon: "stop.fill",
+                disabled:
+                  session.isConnectingLocalServer || !session.status.hasRunCommandPermission,
+                onPress: () => {
+                  void session.stopLocalT3Server();
                 },
               },
               {
@@ -473,9 +489,7 @@ export function TermuxShellRouteScreen() {
                 label={gt`Termux package (com.termux)`}
                 value={
                   session.status.installed
-                    ? gt`Installed (${{
-                        version: session.status.termuxVersionName || "ok",
-                      }})`
+                    ? gt`Installed (${{ version: session.status.termuxVersionName || "ok" }})`
                     : gt`Not detected on this device`
                 }
                 onPress={() => {
@@ -511,12 +525,47 @@ export function TermuxShellRouteScreen() {
             </SettingsSection>
 
             <SettingsSection title={gt`Background actions`}>
+              <SettingsSwitchRow
+                icon="bolt.circle"
+                label={gt`Auto-start & stop local T3 server`}
+                subtitle={gt`Starts t3 in Termux when T3 Code opens and stops the managed server when T3 Code is closed.`}
+                value={session.autoManageServer}
+                disabled={!session.status.supported}
+                onValueChange={(nextValue) => {
+                  void session.toggleAutoManageServer(nextValue);
+                }}
+              />
               <SettingsRow
                 icon="desktopcomputer"
-                label={gt`Start local T3 Code server`}
-                value={gt`Launch t3 on 127.0.0.1:3773 inside Termux in the background`}
-                disabled={!session.status.installed || !session.status.hasRunCommandPermission}
+                label={
+                  session.isLocalhostConnected
+                    ? gt`Local T3 Code server (localhost)`
+                    : gt`Start & connect local T3 Code server`
+                }
+                value={
+                  session.isConnectingLocalServer
+                    ? gt`Starting Termux server and pairing 127.0.0.1:3773…`
+                    : session.isLocalhostConnected
+                      ? gt`Tap to ensure running & reconnect on 127.0.0.1:3773`
+                      : gt`Starts t3 in Termux and adds 127.0.0.1:3773 automatically`
+                }
+                disabled={
+                  session.isConnectingLocalServer ||
+                  !session.status.installed ||
+                  !session.status.hasRunCommandPermission
+                }
                 onPress={() => void session.startLocalT3Server()}
+              />
+              <SettingsRow
+                icon="stop.fill"
+                label={gt`Stop local T3 Code server`}
+                value={gt`Stops the T3 server and PTY bridge started by T3 Code in Termux`}
+                disabled={
+                  session.isConnectingLocalServer ||
+                  !session.status.installed ||
+                  !session.status.hasRunCommandPermission
+                }
+                onPress={() => void session.stopLocalT3Server()}
               />
               <SettingsRow
                 icon="gearshape"
