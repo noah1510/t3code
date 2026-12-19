@@ -70,7 +70,7 @@
     "jsonc-parser": "catalog:",
     "katex": "^0.18.2",
     "koffi": "3.3.6",
-    "node-pty": "^1.2.0-beta.15",
+    "node-pty": "github:noah1510/node-pty#fix/android-exclude-libutil",
     "onnxruntime-node": "1.31.1",
     "playwright-core": "1.64.1",
     "proper-lockfile": "4.1.2",
