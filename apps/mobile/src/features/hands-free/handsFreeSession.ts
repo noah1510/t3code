@@ -398,13 +398,8 @@ export class HandsFreeSession {
     await this.beginRecordingLoop(mode, gen);
   }
 
-  /**
-   * Strict sequential Android audio handover:
-   * 1) Stop TTS playback cleanly
-   * 2) Play brief earcon cue before mic opens (avoids leaking cue into mic / audio focus clash)
-   * 3) Acquire & activate `"recording"` audio session
-   * 4) Prepare & start AudioRecorder + 80 ms VAD metering loop
-   */
+  // Strict sequential Android audio handover: stop TTS, play earcon before opening the mic
+  // (avoids cue leakage and audio-focus clashes), activate recording session, then start VAD.
   private async beginRecordingLoop(mode: "listening" | "auto_listen", gen: number): Promise<void> {
     try {
       await this.stopTtsCleanly();
@@ -763,7 +758,7 @@ export class HandsFreeSession {
     const timeoutAbort = new AbortController();
     const onParentAbort = () => timeoutAbort.abort();
     signal.addEventListener("abort", onParentAbort, { once: true });
-    // Guard against Android on-device "Preparing" hangs (upstream #43715).
+    // Guard against Android on-device "Preparing" hangs.
     const timer = setTimeout(() => timeoutAbort.abort(), ASR_TIMEOUT_MS);
     try {
       const prepared = await transcriber.prepare({ signal: timeoutAbort.signal });
@@ -920,7 +915,7 @@ export class HandsFreeSession {
             creationSource: "mobile",
             threadId,
             projectId: ensuredProject.projectId,
-            title: "Hands-Free",
+            title: (await getMessages())(msg("Hands-Free")),
             modelSelection: input.modelSelection,
             // Phase 1 prototype assumes full-access (Approve All).
             runtimeMode: "full-access",
