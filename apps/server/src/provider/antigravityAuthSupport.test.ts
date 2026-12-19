@@ -19,6 +19,7 @@ import {
   ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE,
   type AntigravityAuthConfig,
   type AntigravityProfile,
+  antigravityUsageEnvironment,
   buildAntigravityAcpSpawnInput,
   isAntigravitySignInRequiredError,
   makeAntigravityStderrHandler,
@@ -380,6 +381,41 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
         ).toBe(systemBundles[0]);
         expect((yield* prepareSpawn([]))?.SSL_CERT_FILE).toBeUndefined();
       }),
+  );
+
+  caTest(
+    "disables D-Bus autolaunch for Antigravity only when no session bus is configured or discoverable",
+    () =>
+      Effect.gen(function* () {
+        expect((yield* prepareSpawn([], {}, "android"))?.DBUS_SESSION_BUS_ADDRESS).toBe(
+          "disabled:",
+        );
+        expect(
+          (yield* prepareSpawn([], { DBUS_SESSION_BUS_ADDRESS: "autolaunch:" }, "linux"))
+            ?.DBUS_SESSION_BUS_ADDRESS,
+        ).toBe("disabled:");
+        expect(
+          (yield* prepareSpawn([], { DBUS_SESSION_BUS_ADDRESS: "unix:path=/tmp/bus" }, "android"))
+            ?.DBUS_SESSION_BUS_ADDRESS,
+        ).toBe("unix:path=/tmp/bus");
+        expect(
+          (yield* prepareSpawn(["/run/user/1000/bus"], {}, "linux"))?.DBUS_SESSION_BUS_ADDRESS,
+        ).toBeUndefined();
+        expect((yield* prepareSpawn([], {}, "darwin"))?.DBUS_SESSION_BUS_ADDRESS).toBeUndefined();
+        expect(
+          antigravityUsageEnvironment("android", {}, "/tmp/usage", undefined, true)
+            .DBUS_SESSION_BUS_ADDRESS,
+        ).toBe("disabled:");
+        expect(
+          antigravityUsageEnvironment(
+            "android",
+            { DBUS_SESSION_BUS_ADDRESS: "unix:path=/tmp/bus" },
+            "/tmp/usage",
+            undefined,
+            true,
+          ).DBUS_SESSION_BUS_ADDRESS,
+        ).toBe("unix:path=/tmp/bus");
+      }).pipe(Effect.provideService(HostProcess.UserId, 1000)),
   );
 
   it.effect("runs the browser helper with installed Node in standalone builds", () =>
