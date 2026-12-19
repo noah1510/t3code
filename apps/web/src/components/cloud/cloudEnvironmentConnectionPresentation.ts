@@ -34,7 +34,9 @@ export function presentSavedCloudEnvironmentConnection(
       return {
         buttonLabel: connection.awaitingApproval
           ? resolve(msg("Waiting for approval…"))
-          : resolve(msg("Reconnecting…")),
+          : connection.serverStarting
+            ? resolve(msg("Starting…"))
+            : resolve(msg("Reconnecting…")),
         statusText: connectionStatusText(connection, resolve),
         tone: "connecting",
       };

@@ -157,5 +157,27 @@ describe("connection presentation", () => {
       "Approve this device on Mac mini. It shows code K7QM-2XFD.",
     );
     expect(connectionStatusTitle(awaitingApproval)).toBe("Waiting for approval");
+
+    const serverStarting = presentConnectionState(
+      supervisorState({
+        phase: "backoff",
+        attempt: 1,
+        retryAt: 1,
+        lastFailure: new ConnectionTransientError({
+          reason: "server-starting",
+          detail: "Upgrading database (2 of 5)",
+          migrationProgress: { current: 2, total: 5 },
+          retryAfterMs: 1_000,
+        }),
+      }),
+    );
+    expect(serverStarting).toEqual({
+      phase: "reconnecting",
+      error: "Upgrading database (2 of 5)",
+      traceId: null,
+      serverStarting: true,
+    });
+    expect(connectionStatusText(serverStarting)).toBe("Upgrading database (2 of 5)");
+    expect(connectionStatusTitle(serverStarting)).toBe("Upgrading database (2 of 5)");
   });
 });

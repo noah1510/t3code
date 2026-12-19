@@ -217,6 +217,7 @@ function ConnectedCloudEnvironmentRow(props: {
       connectionErrorTraceId={enabled ? props.environment.connectionErrorTraceId : null}
       connectionState={enabled || unsupported ? props.environment.connectionState : "available"}
       awaitingApproval={enabled && presentation?.connection.awaitingApproval === true}
+      serverStarting={enabled && presentation?.connection.serverStarting === true}
       errorExpanded={props.errorExpanded}
       label={props.environment.environmentLabel}
       machine={resolveEnvironmentMachineKind(
@@ -291,6 +292,8 @@ function CloudEnvironmentRowShell(props: {
   readonly connectionState: EnvironmentConnectionPhase;
   /** Waiting on the host to approve this device: say so plainly, not as a failure. */
   readonly awaitingApproval?: boolean;
+  /** The host answered HTTP 503 that it is still starting up: say so plainly, not as a failure. */
+  readonly serverStarting?: boolean;
   readonly disabled?: boolean;
   readonly errorExpanded: boolean;
   readonly label: string;
@@ -318,11 +321,15 @@ function CloudEnvironmentRowShell(props: {
           : { i18nError: props.i18nConnectionError }),
         traceId: props.connectionErrorTraceId,
         ...(props.awaitingApproval ? { awaitingApproval: true as const } : {}),
+        ...(props.serverStarting ? { serverStarting: true as const } : {}),
       },
       m,
     );
   const statusClassName =
-    props.connectionError && props.connectionState !== "unsupported" && !props.awaitingApproval
+    props.connectionError &&
+    props.connectionState !== "unsupported" &&
+    !props.awaitingApproval &&
+    !props.serverStarting
       ? "text-danger-foreground"
       : "text-foreground-muted";
   const [errorMeasurement, setErrorMeasurement] = useState<{

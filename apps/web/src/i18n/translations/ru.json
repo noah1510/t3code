@@ -13910,5 +13910,14 @@
   "bb1270b2126e33f3": ["В средах: ", ["count"]],
   "7411bdeb7cecff5d": ["Выйти на всех остальных клиентах в ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Выйти на всех остальных клиентах в средах (", ["count"], ")?"],
-  "5effc6199cade99e": ["Связи с других компьютеров перестанут работать: ", ["machines"], "."]
+  "5effc6199cade99e": ["Связи с других компьютеров перестанут работать: ", ["machines"], "."],
+  "7517c358b2204866": ["T3 Code on ", ["host"], " is upgrading its database (", ["current"], " of ", ["total"], ")"],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
+  "867fcf71df86d4e0": ["Connecting to ", ["environment"]],
+  "f1e3caa9293b137e": [["count", "plural", { "one": ["Starting ", ["count"], " environment"], "other": ["Starting ", ["count"], " environments"] }]],
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes.",
+  "a3e5686a6860d00d": [["environment"], " is starting up"]
 }

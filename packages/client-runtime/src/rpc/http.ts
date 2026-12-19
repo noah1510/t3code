@@ -11,7 +11,9 @@ import {
   type EnvironmentRequestInvalidError,
   type EnvironmentResourceNotFoundError,
 } from "@t3tools/contracts/environmentHttp";
+import { DatabaseMigrationProgress, ServerStartupStatus } from "@t3tools/contracts/server";
 import * as HttpObservability from "@t3tools/shared/httpObservability";
+import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -21,9 +23,11 @@ import * as Schema from "effect/Schema";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
+import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as HttpApiClient from "effect/http-api/HttpApiClient";
 
 const isEnvironmentHttpCommonError = Schema.is(EnvironmentHttpCommonError);
+const decodeServerStartupStatus = Schema.decodeUnknownOption(ServerStartupStatus);
 
 export class RemoteEnvironmentAuthFetchError extends Schema.TaggedError<RemoteEnvironmentAuthFetchError>()(
   "RemoteEnvironmentAuthFetchError",
@@ -79,6 +83,28 @@ export class RemoteEnvironmentAuthTimeoutError extends Schema.TaggedError<Remote
   }
 }
 
+export class RemoteEnvironmentServerStartingError extends Schema.TaggedError<RemoteEnvironmentServerStartingError>()(
+  "RemoteEnvironmentServerStartingError",
+  {
+    requestUrl: Schema.String,
+    migration: Schema.NullOr(DatabaseMigrationProgress),
+    retryAfterMs: Schema.optionalKey(Schema.Number),
+  },
+) {
+  override get message(): string {
+    return markedTextEnglish(this.i18nMessage);
+  }
+
+  get i18nMessage(): MarkedText {
+    if (this.migration !== null) {
+      return [
+        msg`Upgrading database (${{ current: String(this.migration.current) }} of ${{ total: String(this.migration.total) }})`,
+      ];
+    }
+    return [msg("Starting T3 Code…")];
+  }
+}
+
 const isRemoteEnvironmentAuthTimeoutError = Schema.is(RemoteEnvironmentAuthTimeoutError);
 const isUnansweredRequest = Schema.is(
   Schema.Union([RemoteEnvironmentAuthTimeoutError, RemoteEnvironmentAuthFetchError]),
@@ -112,7 +138,8 @@ export type RemoteEnvironmentRequestError =
   | RemoteEnvironmentAuthFetchError
   | RemoteEnvironmentAuthInvalidJsonError
   | RemoteEnvironmentAuthUndeclaredStatusError
-  | RemoteEnvironmentAuthTimeoutError;
+  | RemoteEnvironmentAuthTimeoutError
+  | RemoteEnvironmentServerStartingError;
 
 export const layerRemoteHttpClient = (
   fetchFn: typeof globalThis.fetch,
@@ -183,6 +210,48 @@ export const makeEnvironmentHttpApiUrlBuilder = (httpBaseUrl: string) => {
   return builder;
 };
 
+const parseRetryAfterMs = (headerValue: string | undefined, nowMs: number): number | undefined => {
+  if (headerValue === undefined) return undefined;
+  const trimmed = headerValue.trim();
+  if (trimmed.length === 0) return undefined;
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number.parseInt(trimmed, 10);
+    return Number.isSafeInteger(seconds) ? seconds * 1_000 : undefined;
+  }
+  const parsedDate = Date.parse(trimmed);
+  return Number.isFinite(parsedDate) ? Math.max(0, parsedDate - nowMs) : undefined;
+};
+
+const failServiceUnavailable = Effect.fnUntraced(function* (
+  requestUrl: string,
+  response: HttpClientResponse.HttpClientResponse,
+): Effect.fn.Return<never, RemoteEnvironmentRequestError> {
+  const retryAfterMs = parseRetryAfterMs(
+    response.headers["retry-after"],
+    yield* Clock.currentTimeMillis,
+  );
+  const body = yield* response.json.pipe(Effect.orElseSucceed(() => undefined));
+  const startup = decodeServerStartupStatus(body);
+  if (Option.isSome(startup)) {
+    return yield* new RemoteEnvironmentServerStartingError({
+      requestUrl,
+      migration: startup.value.migration,
+      ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
+    });
+  }
+  if (retryAfterMs !== undefined) {
+    return yield* new RemoteEnvironmentServerStartingError({
+      requestUrl,
+      migration: null,
+      retryAfterMs,
+    });
+  }
+  return yield* new RemoteEnvironmentAuthUndeclaredStatusError({
+    requestUrl,
+    status: response.status,
+  });
+});
+
 const failRemoteRequest = (
   requestUrl: string,
   cause: unknown,
@@ -205,6 +274,9 @@ const failRemoteRequest = (
   }
   if (HttpClientError.isHttpClientError(cause) && cause.response !== undefined) {
     const response = cause.response;
+    if (response.status === 503) {
+      return failServiceUnavailable(requestUrl, response);
+    }
     if (response.status < 200 || response.status >= 300) {
       return Effect.fail(
         new RemoteEnvironmentAuthUndeclaredStatusError({ requestUrl, status: response.status }),

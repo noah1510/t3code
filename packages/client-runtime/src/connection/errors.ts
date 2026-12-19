@@ -365,6 +365,17 @@ export function mapRemoteEnvironmentError(
         failureCause: "server_error",
         httpStatus: 500,
       });
+    case "RemoteEnvironmentServerStartingError":
+      return new ConnectionTransientError({
+        reason: "server-starting",
+        ...detailFromError(error),
+        hop: "server",
+        via,
+        failureCause: "server_starting",
+        httpStatus: 503,
+        ...(error.migration !== null ? { migrationProgress: error.migration } : {}),
+        ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}),
+      });
     case "RemoteEnvironmentAuthInvalidJsonError":
     case "RemoteEnvironmentAuthUndeclaredStatusError":
       return new ConnectionTransientError({
