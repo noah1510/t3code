@@ -4,7 +4,10 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { type EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
+import {
+  connectionErrorText,
+  type EnvironmentConnectionPresentation,
+} from "@t3tools/client-runtime/connection";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
@@ -197,6 +200,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         unavailableConnection.phase === "reconnecting");
     const awaitingApproval = unavailableConnection?.awaitingApproval === true;
     const signInMissing = unavailableConnection?.signInMissing === true;
+    const serverStarting = unavailableConnection?.serverStarting === true;
     const suppressUnavailableBanner =
       environmentReconnecting &&
       !awaitingApproval &&
@@ -215,13 +219,17 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
           ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is waiting to approve this device`
           : signInMissing
             ? gt`T3 Connect sign-in did not load`
-            : environmentReconnecting
-              ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is reconnecting`
-              : gt`${{ environment: activeEnvironmentUnavailableState.label }} is offline`,
+            : serverStarting
+              ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is starting up`
+              : environmentReconnecting
+                ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is reconnecting`
+                : gt`${{ environment: activeEnvironmentUnavailableState.label }} is offline`,
         description: awaitingApproval ? (
-          (unavailableConnection.error ?? undefined)
+          (connectionErrorText(unavailableConnection, messages) ?? undefined)
         ) : signInMissing ? (
           gt`Reload to reconnect ${{ environment: activeEnvironmentUnavailableState.label }}.`
+        ) : serverStarting ? (
+          (connectionErrorText(unavailableConnection, messages) ?? undefined)
         ) : activeEnvironment ? (
           <ConnectionDiagnosisHeadline environment={activeEnvironment} />
         ) : undefined,

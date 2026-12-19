@@ -12171,5 +12171,14 @@
   "bd119eaca90fe559": ["로그아웃되는 클라이언트: ", ["clients"], "."],
   "33a463528e3f883a": "사용하지 않은 페어링 링크도 더 이상 작동하지 않습니다.",
   "bac62ec12d456c64": "모든 세션에서 시작",
-  "18865b1ff5d8d40d": "끄면 에이전트가 서버의 도구를 처음 사용할 때 시작합니다. 파일을 감시하거나 포트를 여는 서버라면 켜세요."
+  "18865b1ff5d8d40d": "끄면 에이전트가 서버의 도구를 처음 사용할 때 시작합니다. 파일을 감시하거나 포트를 여는 서버라면 켜세요.",
+  "7517c358b2204866": ["T3 Code on ", ["host"], " is upgrading its database (", ["current"], " of ", ["total"], ")"],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
+  "867fcf71df86d4e0": ["Connecting to ", ["environment"]],
+  "f1e3caa9293b137e": [["count", "plural", { "one": ["Starting ", ["count"], " environment"], "other": ["Starting ", ["count"], " environments"] }]],
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes.",
+  "a3e5686a6860d00d": [["environment"], " is starting up"]
 }

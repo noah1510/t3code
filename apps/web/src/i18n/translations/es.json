@@ -12931,5 +12931,14 @@
   "bd119eaca90fe559": ["Se cerrará la sesión de: ", ["clients"], "."],
   "33a463528e3f883a": "Los enlaces de emparejamiento sin usar también dejan de funcionar.",
   "bac62ec12d456c64": "Iniciar con cada sesión",
-  "18865b1ff5d8d40d": "Si no, los agentes lo inician la primera vez que usan una de sus herramientas. Actívalo para un servidor que vigile archivos o abra un puerto."
+  "18865b1ff5d8d40d": "Si no, los agentes lo inician la primera vez que usan una de sus herramientas. Actívalo para un servidor que vigile archivos o abra un puerto.",
+  "7517c358b2204866": ["T3 Code on ", ["host"], " is upgrading its database (", ["current"], " of ", ["total"], ")"],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
+  "867fcf71df86d4e0": ["Connecting to ", ["environment"]],
+  "f1e3caa9293b137e": [["count", "plural", { "one": ["Starting ", ["count"], " environment"], "other": ["Starting ", ["count"], " environments"] }]],
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes.",
+  "a3e5686a6860d00d": [["environment"], " is starting up"]
 }

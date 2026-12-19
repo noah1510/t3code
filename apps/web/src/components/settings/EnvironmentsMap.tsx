@@ -1175,7 +1175,9 @@ function connectionStateText(
     case "reconnecting":
       return environment?.connection.awaitingApproval
         ? gt`Waiting for approval`
-        : gt`Reconnecting…`;
+        : environment?.connection.serverStarting
+          ? gt`Starting…`
+          : gt`Reconnecting…`;
     case "unsupported":
       return gt`Client not supported`;
     case "error":

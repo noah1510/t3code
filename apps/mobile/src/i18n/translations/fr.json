@@ -8052,5 +8052,14 @@
   "bd119eaca90fe559": ["Seront déconnectés : ", ["clients"], "."],
   "33a463528e3f883a": "Les liens d’appairage non utilisés cessent aussi de fonctionner.",
   "bac62ec12d456c64": "Démarrer à chaque session",
-  "18865b1ff5d8d40d": "Sinon, les agents le démarrent à la première utilisation d’un de ses outils. Activez cette option pour un serveur qui surveille des fichiers ou ouvre un port."
+  "18865b1ff5d8d40d": "Sinon, les agents le démarrent à la première utilisation d’un de ses outils. Activez cette option pour un serveur qui surveille des fichiers ou ouvre un port.",
+  "fef1b5fdb4ae83f5": ["Starting ", ["environment"], "..."],
+  "68ef7cc6c3cc27bb": "Starting",
+  "7517c358b2204866": ["T3 Code on ", ["host"], " is upgrading its database (", ["current"], " of ", ["total"], ")"],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
+  "f1e3caa9293b137e": [["count", "plural", { "one": ["Starting ", ["count"], " environment"], "other": ["Starting ", ["count"], " environments"] }]],
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes."
 }
