@@ -801,6 +801,10 @@
     "./turnFoldReplies": {
       "types": "./src/turnFoldReplies.ts",
       "import": "./src/turnFoldReplies.ts"
+    },
+    "./dbusSession": {
+      "types": "./src/dbusSession.ts",
+      "import": "./src/dbusSession.ts"
     }
   },
   "scripts": {

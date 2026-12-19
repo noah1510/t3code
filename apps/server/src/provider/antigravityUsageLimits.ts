@@ -4,6 +4,7 @@ import {
   type ServerProviderUsageLimits,
   type ServerProviderUsageWindow,
 } from "@t3tools/contracts";
+import { godbusWouldAutolaunch, shouldDisableGodbusAutolaunch } from "@t3tools/shared/dbusSession";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";
@@ -147,7 +148,12 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const platform = yield* HostProcess.Platform;
+  const userId = yield* HostProcess.UserId;
   const caBundlePath = yield* resolveAntigravityCaBundle(platform, input.environment);
+  const noBusToDiscover = shouldDisableGodbusAutolaunch({ platform }).pipe(
+    Effect.provideService(FileSystem.FileSystem, fs),
+    Effect.provideService(HostProcess.UserId, userId),
+  );
   const profile = path.join(input.profileDirectory, "antigravity-acp");
   const legacy = "antigravity-oauth-token";
   const unified = `${legacy}-unified`;
@@ -223,7 +229,16 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
     yield* fs.chmod(copy, 0o600);
     if (token === unified) yield* fs.writeFileString(path.join(dir, marker), "");
     const stored = yield* tokenIdentity(copy);
-    const env = antigravityUsageEnvironment(platform, input.environment, usageHome, caBundlePath);
+    const disableDbusAutolaunch = godbusWouldAutolaunch(input.environment.DBUS_SESSION_BUS_ADDRESS)
+      ? yield* noBusToDiscover
+      : false;
+    const env = antigravityUsageEnvironment(
+      platform,
+      input.environment,
+      usageHome,
+      caBundlePath,
+      disableDbusAutolaunch,
+    );
     const args = ["--log-file", logFile, "usage", "--json"];
     const resolved = yield* resolveSpawnCommand(executable.executablePath, args, { env });
     const child = yield* spawner.spawn(

@@ -3,6 +3,11 @@ import * as NodeFSP from "node:fs/promises";
 
 import type { AntigravityAuthMethod, ProviderInstanceId } from "@t3tools/contracts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
+import {
+  GODBUS_DISABLED_SESSION_ADDRESS,
+  godbusWouldAutolaunch,
+  shouldDisableGodbusAutolaunch,
+} from "@t3tools/shared/dbusSession";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@t3tools/shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
@@ -90,6 +95,7 @@ export interface AntigravityProfile {
   readonly tokenPath: string;
   readonly browserCommand: string;
   readonly caBundlePath?: string;
+  readonly disableDbusAutolaunch?: boolean;
 }
 
 export interface AntigravityAuthConfig {
@@ -225,6 +231,10 @@ function antigravityEnvironment(
     baseEnv.SSL_CERT_DIR === undefined
       ? { SSL_CERT_FILE: profile.caBundlePath }
       : {}),
+    // agy's plugin secret store probes godbus on startup even with file token storage forced.
+    ...(profile.disableDbusAutolaunch && godbusWouldAutolaunch(baseEnv.DBUS_SESSION_BUS_ADDRESS)
+      ? { DBUS_SESSION_BUS_ADDRESS: GODBUS_DISABLED_SESSION_ADDRESS }
+      : {}),
     // The 1.5 CLI ignores AGY_ACP_FORCE_FILE_STORAGE and keeps Google sign-ins in one OS keyring
     // entry for every profile; 1.5.30+ also refuses `--login` while a terminal session is active.
     // Forced file storage keeps sign-in, chat and logout in the profile; older 1.5 needs SSH_CONNECTION.
@@ -295,6 +305,7 @@ export function antigravityUsageEnvironment(
   baseEnv: NodeJS.ProcessEnv,
   home: string,
   caBundlePath: string | undefined,
+  disableDbusAutolaunch = false,
 ) {
   const environment: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(baseEnv)) {
@@ -306,6 +317,9 @@ export function antigravityUsageEnvironment(
     baseEnv.SSL_CERT_FILE === undefined &&
     baseEnv.SSL_CERT_DIR === undefined
       ? { SSL_CERT_FILE: caBundlePath }
+      : {}),
+    ...(disableDbusAutolaunch && godbusWouldAutolaunch(baseEnv.DBUS_SESSION_BUS_ADDRESS)
+      ? { DBUS_SESSION_BUS_ADDRESS: GODBUS_DISABLED_SESSION_ADDRESS }
       : {}),
     ...miseDirectories(platform, baseEnv),
     HOME: home,
@@ -667,6 +681,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
   const geminiHome = path.resolve(input.profileDirectory);
   const acpDirectory = path.join(geminiHome, "antigravity-acp");
   const caBundlePath = yield* resolveAntigravityCaBundle(platform, input.baseEnv ?? process.env);
+  const disableDbusAutolaunch = yield* shouldDisableGodbusAutolaunch({ platform });
   const profile: AntigravityProfile = {
     platform,
     geminiHome,
@@ -674,6 +689,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
     tokenPath: path.join(acpDirectory, "acp_token.json"),
     browserCommand,
     ...(caBundlePath === undefined ? {} : { caBundlePath }),
+    ...(disableDbusAutolaunch ? { disableDbusAutolaunch: true } : {}),
   };
   const environment = antigravityEnvironment(profile, input.baseEnv ?? process.env, auth);
   yield* Effect.gen(function* () {
