@@ -23,6 +23,7 @@ import {
   buildTermuxT3PairingCommand,
   buildTermuxT3ServerLaunchCommand,
   buildTermuxT3ServerStopCommand,
+  buildTermuxT3WakeLockEnsureCommand,
   DEFAULT_TERMUX_T3_SERVER_PORT,
   TERMUX_HOME,
 } from "./termuxPtyBridgeScript";
@@ -68,6 +69,7 @@ export async function setTermuxAutoManageServer(enabled: boolean): Promise<void>
   cachedAutoManageServer = enabled;
   autoManageHydrated = true;
   if (!enabled) {
+    ensuredWakeLockForRunningServer = false;
     disarmTermuxServerLifecycle();
   }
   autoManageListeners.forEach((listener) => listener());
@@ -162,6 +164,7 @@ function reconnectSavedEnvironment(environmentId: EnvironmentId): void {
 }
 
 let inFlightEnsure: Promise<EnsureLocalTermuxServerResult> | null = null;
+let ensuredWakeLockForRunningServer = false;
 
 async function runEnsureAndPairLocalTermuxServer(options: {
   readonly port?: number;
@@ -190,12 +193,14 @@ async function runEnsureAndPairLocalTermuxServer(options: {
   let descriptor = await probeLocalT3ServerDescriptor(port);
 
   if (descriptor === null) {
+    ensuredWakeLockForRunningServer = false;
     if (!options.startIfNotRunning) {
       return { status: "not_running", origin };
     }
     try {
       await runTermuxCommand(buildTermuxT3ServerLaunchCommand({ port, workdir }));
       startedServer = true;
+      ensuredWakeLockForRunningServer = true;
     } catch (error) {
       return {
         status: "failed",
@@ -229,6 +234,10 @@ async function runEnsureAndPairLocalTermuxServer(options: {
   } else if (autoStopOnClose) {
     // Re-arm so a managed server surviving a prior process kill still stops cleanly on close.
     armTermuxServerLifecycle(buildTermuxT3ServerStopCommand({ workdir }));
+    if (!ensuredWakeLockForRunningServer) {
+      ensuredWakeLockForRunningServer = true;
+      void runTermuxCommand(buildTermuxT3WakeLockEnsureCommand({ workdir })).catch(() => {});
+    }
   }
 
   const existingEnvironmentId = findSavedLocalhostEnvironmentId(options.savedConnectionsById, {
@@ -324,6 +333,7 @@ export function ensureAndPairLocalTermuxServer(options: {
 export async function stopManagedLocalTermuxServer(options?: {
   readonly workdir?: string;
 }): Promise<{ readonly ok: boolean; readonly error?: string }> {
+  ensuredWakeLockForRunningServer = false;
   disarmTermuxServerLifecycle();
   const status = getTermuxBridgeStatus();
   if (!status.supported || !status.installed || !status.hasRunCommandPermission) {

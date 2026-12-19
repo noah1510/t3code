@@ -13,8 +13,12 @@ import {
   buildTermuxT3PairingCommand,
   buildTermuxT3ServerLaunchCommand,
   buildTermuxT3ServerStopCommand,
+  buildTermuxT3WakeLockEnsureCommand,
   TERMUX_BRIDGE_PID_FILE,
   TERMUX_MANAGED_SERVER_PID_FILE,
+  TERMUX_WAKE_LOCK_MARKER_FILE,
+  TERMUX_WAKE_LOCK_PATH,
+  TERMUX_WAKE_UNLOCK_PATH,
 } from "./termuxPtyBridgeScript";
 
 function makeSavedConnection(
@@ -101,7 +105,16 @@ describe("termuxLocalServer", () => {
     expect(launch.waitForResult).toBe(false);
     expect(launch.arguments?.[1]).toContain("run_t3 serve --host 127.0.0.1 --port 3773");
     expect(launch.arguments?.[1]).toContain(TERMUX_MANAGED_SERVER_PID_FILE);
+    expect(launch.arguments?.[1]).toContain(TERMUX_WAKE_LOCK_PATH);
+    expect(launch.arguments?.[1]).toContain(TERMUX_WAKE_LOCK_MARKER_FILE);
     expect(launch.arguments?.[1]).toContain("$HOME/.local/bin");
+
+    const ensureWakeLock = buildTermuxT3WakeLockEnsureCommand();
+    expect(ensureWakeLock.background).toBe(true);
+    expect(ensureWakeLock.waitForResult).toBe(false);
+    expect(ensureWakeLock.arguments?.[1]).toContain(TERMUX_MANAGED_SERVER_PID_FILE);
+    expect(ensureWakeLock.arguments?.[1]).toContain(TERMUX_WAKE_LOCK_PATH);
+    expect(ensureWakeLock.arguments?.[1]).toContain(TERMUX_WAKE_LOCK_MARKER_FILE);
 
     const stop = buildTermuxT3ServerStopCommand();
     expect(stop.background).toBe(true);
@@ -109,6 +122,8 @@ describe("termuxLocalServer", () => {
     expect(stop.arguments?.[1]).toContain(TERMUX_MANAGED_SERVER_PID_FILE);
     expect(stop.arguments?.[1]).toContain(TERMUX_BRIDGE_PID_FILE);
     expect(stop.arguments?.[1]).toContain("kill -TERM");
+    expect(stop.arguments?.[1]).toContain(TERMUX_WAKE_UNLOCK_PATH);
+    expect(stop.arguments?.[1]).toContain(TERMUX_WAKE_LOCK_MARKER_FILE);
 
     const pair = buildTermuxT3PairingCommand({
       origin: "http://127.0.0.1:3773",
