@@ -8243,7 +8243,7 @@
   ],
   "7dddc6041024983f": "The selected model does not advertise native audio input, so configured speech-to-text is used.",
   "a97bd112516c849d": ["Direct ", ["protocol"], " audio"],
-  "73914c77ba9cbab6": "Default for audio-capable models — faster and stronger on mixed technical terms.",
+  "283c6b5b6b193601": "Default for audio-capable models: faster and stronger on mixed technical terms.",
   "142fe12ef204e271": "Not supported by the selected model.",
   "dbb44f44b9a7b2d0": ["Configured speech-to-text (", ["acronym"], ")"],
   "08c6a53652937804": "Works with any model, shows live transcript subtitles, and enables local voice commands.",

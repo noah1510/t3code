@@ -8403,7 +8403,7 @@
   ],
   "7dddc6041024983f": "Das gewählte Modell unterstützt keinen nativen Audio-Input; stattdessen wird konfigurierte Spracherkennung verwendet.",
   "a97bd112516c849d": ["Direktes ", ["protocol"], "-Audio"],
-  "73914c77ba9cbab6": "Standard für audiofähige Modelle – schneller und stärker bei gemischten Fachbegriffen.",
+  "283c6b5b6b193601": "Standard für audiofähige Modelle: schneller und stärker bei gemischten Fachbegriffen.",
   "142fe12ef204e271": "Vom gewählten Modell nicht unterstützt.",
   "dbb44f44b9a7b2d0": ["Konfigurierte Spracherkennung (", ["acronym"], ")"],
   "08c6a53652937804": "Funktioniert mit jedem Modell, zeigt Live-Untertitel und ermöglicht lokale Sprachbefehle.",

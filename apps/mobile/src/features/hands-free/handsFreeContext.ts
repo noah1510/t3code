@@ -243,7 +243,7 @@ export function formatHandsFreeTurnMessage(input: {
   const header = `[HANDS-FREE CONTEXT]\n${JSON.stringify(input.context)}`;
   const body = input.transcript?.trim();
   if (!body) {
-    return `${header}\n\n[AUDIO INPUT ATTACHED — listen to the attached audio message and respond directly in ${input.context.handsFree.responseLanguage}.]`;
+    return `${header}\n\n[AUDIO INPUT ATTACHED: listen to the attached audio message and respond directly in ${input.context.handsFree.responseLanguage}.]`;
   }
   return `${header}\n\n${body}`;
 }

@@ -340,7 +340,7 @@ export function SettingsVoiceHandsFreeRouteScreen() {
             label={gt`Direct ${{ protocol: "ACP" }} audio`}
             description={
               supportsAudio
-                ? gt`Default for audio-capable models — faster and stronger on mixed technical terms.`
+                ? gt`Default for audio-capable models: faster and stronger on mixed technical terms.`
                 : gt`Not supported by the selected model.`
             }
             selected={effectiveInputMode === "acp-audio"}
