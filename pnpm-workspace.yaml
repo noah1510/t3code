@@ -22,6 +22,7 @@ allowBuilds:
   # Ships prebuilds; its host-architecture probe triggers source builds during cross-packaging.
   koffi: false
   node-pty: true
+  "node-pty@https://codeload.github.com/noah1510/node-pty/tar.gz/9ee10ba2311b25a59624d65e5a5ddfa0768621bc": true
   # Ships N-API prebuilds; its install script only rebuilds from source.
   objc-js: false
   # Ships CPU prebuilds; its postinstall downloads CUDA providers on linux x64.
@@ -147,7 +148,7 @@ overrides:
   "@react-native-menu/menu": 2.0.0
   "@react-navigation/native-stack": 7.21.0
   dbus-next: 0.10.2
-  node-pty: 1.2.0-beta.15
+  node-pty: github:noah1510/node-pty#fix/android-exclude-libutil
   "@vitest/browser": 5.1.2
   react-native-gesture-handler: 3.5.0
   react-native-reanimated: 4.8.0
@@ -293,7 +294,6 @@ patchedDependencies:
   "@react-native-menu/menu@2.0.0": patches/@react-native-menu__menu@2.0.0.patch
   "@react-navigation/native-stack@7.21.0": patches/@react-navigation%2Fnative-stack@7.21.0.patch
   dbus-next@0.10.2: patches/dbus-next@0.10.2.patch
-  node-pty@1.2.0-beta.15: patches/node-pty@1.2.0-beta.15.patch
   react-native-gesture-handler@3.5.0: patches/react-native-gesture-handler@3.5.0.patch
   # Screens v5 stack, split and tab screens leave at once, like legacy screens. Exiting animations
   # inside one otherwise hold its removal for a later mount, after its stack has moved on.

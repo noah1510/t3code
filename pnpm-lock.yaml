@@ -357,7 +357,7 @@ overrides:
   '@react-native-menu/menu': 2.0.0
   '@react-navigation/native-stack': 7.21.0
   dbus-next: 0.10.2
-  node-pty: 1.2.0-beta.15
+  node-pty: github:noah1510/node-pty#fix/android-exclude-libutil
   '@vitest/browser': 5.1.2
   react-native-gesture-handler: 3.5.0
   react-native-reanimated: 4.8.0
@@ -476,7 +476,6 @@ patchedDependencies:
   nitro-ui-navigation@0.6.1: 8c27e91a1025b5f29a915d77d19bc3476cf9f19ab3133605df636aa3bf87dffc
   nitro-ui-renderer@0.6.1: f27c1ac429e34cdf303e40825b78479f0cffdf067df31f7d392949adc6eb8900
   nitro-ui-runtime@0.6.1: 8f0ab04c397f5a8b094bef519276c1231e21aacb16057b3cde9d571aa1a34718
-  node-pty@1.2.0-beta.15: baeeeb71bb6889010408bed607ca71f8699497fc26ca4cc7e0eefd006a806eff
   react-native-gesture-handler@3.5.0: 171379dd378f8f11e9187876dec2116e5cbf5f21cef6576cdde6956518324f98
   react-native-image-viewing@0.2.2: b70ddce65547daead76b04b418af905d20e0e6da79696052db8063feb43a114c
   react-native-keyboard-controller@1.23.0: 2ed70ef8fcad54320fc4028dc81b1a4f9df88d5c5add79631462bdd4d24ab13b
@@ -1248,8 +1247,8 @@ importers:
         specifier: 3.3.6
         version: 3.3.6
       node-pty:
-        specifier: 1.2.0-beta.15
-        version: 1.2.0-beta.15(patch_hash=baeeeb71bb6889010408bed607ca71f8699497fc26ca4cc7e0eefd006a806eff)
+        specifier: github:noah1510/node-pty#fix/android-exclude-libutil
+        version: https://codeload.github.com/noah1510/node-pty/tar.gz/9ee10ba2311b25a59624d65e5a5ddfa0768621bc
       onnxruntime-node:
         specifier: 1.31.1
         version: 1.31.1
@@ -13223,8 +13222,9 @@ packages:
   node-mock-http@1.0.5:
     resolution: {integrity: sha512-KQyt/wLjG3TAc7DOUhpqWzgd4ERxR80JOlTK5VE5R1S12IaPVN5qkj4klBce9HPG1Njuup4Sb5bljaT34lIyjw==}
 
-  node-pty@1.2.0-beta.15:
-    resolution: {integrity: sha512-vORSzHXi4Ofl7HemVWpuudLqCPdaQb4LfpRCUpE5HPxhp4JYscl8zZwxh11p26v2wvW24WMwnMfLjhRLixrfxA==}
+  node-pty@https://codeload.github.com/noah1510/node-pty/tar.gz/9ee10ba2311b25a59624d65e5a5ddfa0768621bc:
+    resolution: {gitHosted: true, integrity: sha512-pkrOjx2UUiy1DX/vUH4TXgAo4erGaU1D+c06GaFqvLyvNUw4ibWxDjIVa/Nb/i/R3BOzC7rH9LDiA7oiu21eVA==, tarball: https://codeload.github.com/noah1510/node-pty/tar.gz/9ee10ba2311b25a59624d65e5a5ddfa0768621bc}
+    version: 1.1.0
 
   node-readfiles@0.2.0:
     resolution: {integrity: sha512-SU00ZarexNlE4Rjdm83vglt5Y9yiQ+XI1XpflWlb7q7UTN1JUItm69xMeiQCTxtTfnzt+83T8Cx+vI2ED++VDA==}
@@ -26822,7 +26822,7 @@ snapshots:
 
   node-mock-http@1.0.5: {}
 
-  node-pty@1.2.0-beta.15(patch_hash=baeeeb71bb6889010408bed607ca71f8699497fc26ca4cc7e0eefd006a806eff):
+  node-pty@https://codeload.github.com/noah1510/node-pty/tar.gz/9ee10ba2311b25a59624d65e5a5ddfa0768621bc:
     dependencies:
       node-addon-api: 7.1.1
 
