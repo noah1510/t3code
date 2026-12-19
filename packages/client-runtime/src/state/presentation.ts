@@ -77,7 +77,14 @@ function sameConnection(
   left: EnvironmentConnectionPresentation,
   right: EnvironmentConnectionPresentation,
 ): boolean {
-  return left.phase === right.phase && left.error === right.error && left.traceId === right.traceId;
+  return (
+    left.phase === right.phase &&
+    left.error === right.error &&
+    left.i18nError === right.i18nError &&
+    left.traceId === right.traceId &&
+    left.awaitingApproval === right.awaitingApproval &&
+    left.serverStarting === right.serverStarting
+  );
 }
 
 function sameRouteIds(left: ReadonlyArray<string>, right: ReadonlyArray<string>): boolean {
@@ -263,12 +270,15 @@ export interface EnvironmentConnectionSummary {
   /** `connectionError` as marked text; display sites resolve it with `resolveMarkedText`. */
   readonly i18nConnectionError?: MarkedText;
   readonly connectionErrorTraceId: string | null;
+  /** Reconnecting because the host has not approved this device yet. */
+  readonly awaitingApproval?: true;
+  /** Reconnecting because the host answered HTTP 503 that it is still starting up. */
+  readonly serverStarting?: true;
   /**
    * A machine that is often offline (`alwaysOn: false`) does not answer. That is its normal
    * state, so a workspace does not wait for it or report it.
    */
   readonly isExpectedOffline?: boolean;
-  readonly awaitingApproval?: true;
 }
 
 export function projectEnvironmentConnectionSummary(
@@ -288,8 +298,9 @@ export function projectEnvironmentConnectionSummary(
       ? {}
       : { i18nConnectionError: environment.connection.i18nError }),
     connectionErrorTraceId: environment.connection.traceId,
+    ...(environment.connection.awaitingApproval ? { awaitingApproval: true as const } : {}),
+    ...(environment.connection.serverStarting ? { serverStarting: true as const } : {}),
     isExpectedOffline: isExpectedOffline(environment),
-    ...(environment.connection.awaitingApproval ? { awaitingApproval: true } : {}),
   };
 }
 
@@ -298,7 +309,8 @@ function isExpectedOffline(environment: EnvironmentPresentation): boolean {
     environment.serverConfig?.environment.alwaysOn === false &&
     (environment.connection.phase === "connecting" ||
       (environment.connection.phase === "reconnecting" &&
-        environment.connection.awaitingApproval !== true))
+        environment.connection.awaitingApproval !== true &&
+        environment.connection.serverStarting !== true))
   );
 }
 
@@ -355,8 +367,10 @@ export function createEnvironmentSummaryAtoms(input: {
         previous.isPinned === next.isPinned &&
         previous.connectionState === next.connectionState &&
         previous.connectionError === next.connectionError &&
+        previous.i18nConnectionError === next.i18nConnectionError &&
         previous.connectionErrorTraceId === next.connectionErrorTraceId &&
         previous.awaitingApproval === next.awaitingApproval &&
+        previous.serverStarting === next.serverStarting &&
         previous.isExpectedOffline === next.isExpectedOffline
       )
         return previous;

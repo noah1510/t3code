@@ -125,6 +125,7 @@
   "048e5d07e2ae001e": "Votre choix de transcription a changé.",
   "a10ccb794f8ad2a5": "Installez un modèle de transcription pour cet environnement dans Paramètres → Voix, puis réessayez.",
   "8d43a9845a4ebde2": ["En attente de l’approbation de cet appareil par ", ["environment"]],
+  "fef1b5fdb4ae83f5": ["Starting ", ["environment"], "..."],
   "710b4429b8e77959": "Vous êtes hors ligne",
   "cb9df5ba8a245f8d": ["Connexion à ", ["environment"], "..."],
   "47f91f5f7d17acdf": ["Reconnexion à ", ["environment"], "..."],
@@ -2258,6 +2259,7 @@
   "c6dc5a0c83a29571": "Une seule connexion suffit pour accéder à tous vos ordinateurs.",
   "7359ca37864018a9": "Se connecter en local",
   "099277a4acd415fa": "Associez un appareil avec un code QR ou une adresse",
+  "68ef7cc6c3cc27bb": "Starting",
   "51152091b17b1cf2": "Connectez-vous automatiquement à tous vos ordinateurs.",
   "f98291ef4a631feb": ["Sur l’ordinateur, ouvrez Partage et accès ou exécutez ", ["command"], "."],
   "be83fe1c42b81898": "Ou saisissez l’adresse et le code",
@@ -7277,6 +7279,16 @@
   "061db4286660c980": "Cet appareil est hors ligne",
   "7ada273df5553bca": "Cet appareil charge encore sa connexion T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " attend que quelqu’un approuve cet appareil"],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    ["host"],
+    " is upgrading its database (",
+    ["current"],
+    " of ",
+    ["total"],
+    ")"
+  ],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
   "48914c27b7c236c1": [["host"], " utilise une ancienne version de T3 Code"],
   "1264a8595d7f54c0": "L’horloge de cet appareil est décalée",
   "7f1fbbeca06af652": [["host"], " n’est pas associé à votre compte T3 Connect"],
@@ -7324,6 +7336,7 @@
     ["host"],
     "."
   ],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
   "2cdb53a074eaf3e2": ["Mettez à jour T3 Code sur ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Activez la date et l’heure automatiques sur cet appareil et sur ",
@@ -7433,6 +7446,7 @@
   "967e098b5f1cd486": "Disponible",
   "e5178e2feb17b236": "Connexion...",
   "fc6c336587b4276a": "En attente d’approbation sur l’hôte",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
   "ad23f0f364e5ddc1": ["Échec de la connexion. Reconnexion... Raison : ", ["error"]],
   "41fc7348cf720a15": "Reconnexion...",
   "3f7a4f552eb9ee75": "Connecté",
@@ -7662,6 +7676,7 @@
     ["timeoutMs"],
     " ms."
   ],
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
   "62111f83eab9de94": [
     "Le point de terminaison distant de l’environnement a renvoyé une réponse non valide depuis ",
     ["url"],
@@ -8408,6 +8423,16 @@
   "826ca2fdfddfd546": ["Exécution de ", ["hook"], "..."],
   "73ae933280f91012": "Synchronisation des fils...",
   "4b1d10bc052bf149": "Chargement des fils...",
+  "f1e3caa9293b137e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Starting ", ["count"], " environment"],
+        "other": ["Starting ", ["count"], " environments"]
+      }
+    ]
+  ],
   "b657e8b493467eb8": ["Reconnexion à ", ["environment"]],
   "d4efac8239be04b7": [
     [
@@ -8424,6 +8449,7 @@
   "e5739bec88e46560": "Ajoutez un environnement pour charger des projets et démarrer des sessions de code.",
   "b0a2aea74890dbd9": "Environnement indisponible",
   "a1b1ad7638c27b05": "L’environnement enregistré est hors ligne. Vérifiez l’URL ou démarrez l’environnement, puis réessayez.",
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes.",
   "4232ec1946495fe2": "Chargement des fils",
   "45309e4e87cd56db": "Connexion à l’environnement",
   "552e6bb504844616": "Chargement des projets et des fils depuis l’environnement enregistré.",

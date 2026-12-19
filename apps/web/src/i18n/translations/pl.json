@@ -3395,6 +3395,16 @@
   "061db4286660c980": "To urządzenie jest offline",
   "7ada273df5553bca": "To urządzenie nadal ładuje logowanie T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " czeka na zatwierdzenie tego urządzenia"],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    ["host"],
+    " is upgrading its database (",
+    ["current"],
+    " of ",
+    ["total"],
+    ")"
+  ],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
   "48914c27b7c236c1": [["host"], " ma starszą wersję T3 Code"],
   "1264a8595d7f54c0": "Zegar tego urządzenia jest źle ustawiony",
   "7f1fbbeca06af652": [["host"], " nie jest powiązany z Twoim kontem T3 Connect"],
@@ -3442,6 +3452,7 @@
     ["host"],
     "."
   ],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
   "2cdb53a074eaf3e2": ["Zaktualizuj T3 Code na ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Włącz automatyczną datę i godzinę na tym urządzeniu oraz na ",
@@ -3551,6 +3562,7 @@
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Łączenie...",
   "fc6c336587b4276a": "Oczekiwanie na zatwierdzenie na hoście",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
   "ad23f0f364e5ddc1": ["Nie udało się połączyć. Ponowne łączenie... Powód: ", ["error"]],
   "41fc7348cf720a15": "Ponowne łączenie...",
   "3f7a4f552eb9ee75": "Połączono",
@@ -3763,6 +3775,7 @@
     ["timeoutMs"],
     " ms."
   ],
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
   "62111f83eab9de94": [
     "Zdalny punkt końcowy środowiska zwrócił nieprawidłową odpowiedź z ",
     ["url"],
@@ -4569,9 +4582,20 @@
   "db435cff553147fd": "Wykonywanie akcji kontroli wersji",
   "958ec4f90d68fdc9": "Akcja kontroli wersji nie powiodła się.",
   "826ca2fdfddfd546": ["Wykonywanie ", ["hook"], "..."],
+  "867fcf71df86d4e0": ["Connecting to ", ["environment"]],
   "710b4429b8e77959": "Jesteś offline",
   "73ae933280f91012": "Synchronizowanie wątków...",
   "4b1d10bc052bf149": "Wczytywanie wątków...",
+  "f1e3caa9293b137e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Starting ", ["count"], " environment"],
+        "other": ["Starting ", ["count"], " environments"]
+      }
+    ]
+  ],
   "b657e8b493467eb8": ["Łączenie ponownie z ", ["environment"]],
   "d4efac8239be04b7": [
     [
@@ -4590,6 +4614,7 @@
   "e5739bec88e46560": "Dodaj środowisko, aby wczytać projekty i rozpocząć sesje kodowania.",
   "b0a2aea74890dbd9": "Środowisko niedostępne",
   "a1b1ad7638c27b05": "Zapisane środowisko jest offline. Sprawdź adres URL albo uruchom środowisko, a następnie spróbuj ponownie.",
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes.",
   "4232ec1946495fe2": "Wczytywanie wątków",
   "45309e4e87cd56db": "Łączenie ze środowiskiem",
   "552e6bb504844616": "Wczytywanie projektów i wątków z zapisanego środowiska.",
@@ -9300,7 +9325,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9309,7 +9338,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9318,7 +9351,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9327,7 +9364,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -12781,6 +12822,7 @@
   "b83f5703f97a76a1": "serwer",
   "d64269d2c1506700": "Ukryj wątki tego serwera. Włącz go ponownie w Środowiskach.",
   "b06850d51cab5711": [["environment"], " czeka na zatwierdzenie tego urządzenia"],
+  "a3e5686a6860d00d": [["environment"], " is starting up"],
   "a6528cf818473317": [["environment"], " ponownie się łączy"],
   "03f60bfa49fac05f": [["environment"], " jest offline"],
   "231ebd12f91c2ba1": "Ponów teraz",
@@ -14773,7 +14815,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16626,7 +16678,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17405,7 +17464,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -25430,8 +25494,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25455,11 +25532,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

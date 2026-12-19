@@ -121,6 +121,7 @@
   "048e5d07e2ae001e": "Sua escolha de transcrição mudou.",
   "a10ccb794f8ad2a5": "Instale um modelo de transcrição para este ambiente em Configurações → Voz e tente novamente.",
   "8d43a9845a4ebde2": ["Aguardando ", ["environment"], " aprovar este dispositivo"],
+  "fef1b5fdb4ae83f5": ["Starting ", ["environment"], "..."],
   "710b4429b8e77959": "Você está offline",
   "cb9df5ba8a245f8d": ["Conectando a ", ["environment"], "..."],
   "47f91f5f7d17acdf": ["Reconectando a ", ["environment"], "..."],
@@ -2249,6 +2250,7 @@
   "c6dc5a0c83a29571": "Entre uma vez para se conectar a todos os seus computadores.",
   "7359ca37864018a9": "Conectar localmente",
   "099277a4acd415fa": "Emparelhe com um código QR ou endereço",
+  "68ef7cc6c3cc27bb": "Starting",
   "51152091b17b1cf2": "Conecte-se automaticamente a todos os seus computadores.",
   "f98291ef4a631feb": [
     "No computador, abra Compartilhamento e acesso ou execute ",
@@ -7238,6 +7240,16 @@
   "061db4286660c980": "Este dispositivo está offline",
   "7ada273df5553bca": "Este dispositivo ainda está carregando o login do T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " está aguardando alguém aprovar este dispositivo"],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    ["host"],
+    " is upgrading its database (",
+    ["current"],
+    " of ",
+    ["total"],
+    ")"
+  ],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
   "48914c27b7c236c1": [["host"], " usa uma versão antiga do T3 Code"],
   "1264a8595d7f54c0": "O relógio deste dispositivo está errado",
   "7f1fbbeca06af652": [["host"], " não está vinculado à sua conta do T3 Connect"],
@@ -7285,6 +7297,7 @@
     ["host"],
     "."
   ],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
   "2cdb53a074eaf3e2": ["Atualize o T3 Code em ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Ative data e hora automáticas neste dispositivo e em ",
@@ -7390,6 +7403,7 @@
   "967e098b5f1cd486": "Disponível",
   "e5178e2feb17b236": "Conectando...",
   "fc6c336587b4276a": "Aguardando aprovação no host",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
   "ad23f0f364e5ddc1": ["Falha ao conectar. Reconectando... Motivo: ", ["error"]],
   "41fc7348cf720a15": "Reconectando...",
   "3f7a4f552eb9ee75": "Conectado",
@@ -7603,6 +7617,7 @@
     ["timeoutMs"],
     " ms."
   ],
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
   "62111f83eab9de94": [
     "O endpoint do ambiente remoto retornou uma resposta inválida de ",
     ["url"],
@@ -8361,6 +8376,16 @@
   "826ca2fdfddfd546": ["Executando ", ["hook"], "..."],
   "73ae933280f91012": "Sincronizando threads...",
   "4b1d10bc052bf149": "Carregando threads...",
+  "f1e3caa9293b137e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Starting ", ["count"], " environment"],
+        "other": ["Starting ", ["count"], " environments"]
+      }
+    ]
+  ],
   "b657e8b493467eb8": ["Reconectando a ", ["environment"]],
   "d4efac8239be04b7": [
     [
@@ -8377,6 +8402,7 @@
   "e5739bec88e46560": "Adicione um ambiente para carregar projetos e iniciar sessões de programação.",
   "b0a2aea74890dbd9": "Ambiente indisponível",
   "a1b1ad7638c27b05": "O ambiente salvo está offline. Verifique a URL ou inicie o ambiente e tente novamente.",
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes.",
   "4232ec1946495fe2": "Carregando threads",
   "45309e4e87cd56db": "Conectando ao ambiente",
   "552e6bb504844616": "Carregando projetos e threads do ambiente salvo.",

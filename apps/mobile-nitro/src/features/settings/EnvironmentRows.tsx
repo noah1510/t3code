@@ -626,6 +626,7 @@ function ConnectedCloudRow(props: {
   const connection = presentation.connection;
   const live = status.enabled || status.unsupported;
   const awaitingApproval = status.enabled && connection.awaitingApproval === true;
+  const serverStarting = status.enabled && connection.serverStarting === true;
   const statusText = !live
     ? m(msg({ context: "environment is switched off" })`Off`)
     : status.diagnosis !== null
@@ -634,6 +635,7 @@ function ConnectedCloudRow(props: {
           {
             ...connection,
             ...(awaitingApproval ? { awaitingApproval: true as const } : {}),
+            ...(serverStarting ? { serverStarting: true as const } : {}),
           },
           m,
         );
@@ -645,7 +647,11 @@ function ConnectedCloudRow(props: {
       phase={live ? connection.phase : "available"}
       statusText={statusText}
       failed={
-        live && connection.error !== null && connection.phase !== "unsupported" && !awaitingApproval
+        live &&
+        connection.error !== null &&
+        connection.phase !== "unsupported" &&
+        !awaitingApproval &&
+        !serverStarting
       }
       traceId={status.enabled ? connection.traceId : null}
       value={status.enabled}

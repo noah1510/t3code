@@ -42,6 +42,8 @@ function connectionStatusLabel(
         ? {}
         : { i18nError: environment.i18nConnectionError }),
       traceId: environment.connectionErrorTraceId,
+      ...(environment.awaitingApproval ? { awaitingApproval: true as const } : {}),
+      ...(environment.serverStarting ? { serverStarting: true as const } : {}),
     },
     resolve,
   );
@@ -83,7 +85,10 @@ export function ConnectionEnvironmentRow(props: {
   const enabled = props.environment.isEnabled && !unsupported;
   const statusLabel = connectionStatusLabel(props.environment, m);
   const statusTraceId = enabled ? props.environment.connectionErrorTraceId : null;
-  const hasConnectionFailure = enabled && props.environment.connectionError !== null;
+  const nonFailureReconnect =
+    props.environment.awaitingApproval === true || props.environment.serverStarting === true;
+  const hasConnectionFailure =
+    enabled && props.environment.connectionError !== null && !nonFailureReconnect;
   const freeze = enabled
     ? hostFreezeNotice(props.environment.environmentLabel, serverConfig?.lastEventLoopStall, m)
     : null;
@@ -151,7 +156,14 @@ export function ConnectionEnvironmentRow(props: {
           ) : null}
           {diagnosis ? (
             <>
-              <Text className="text-xs text-danger-foreground">{diagnosis.headline}</Text>
+              <Text
+                className={cn(
+                  "text-xs",
+                  nonFailureReconnect ? "text-foreground-muted" : "text-danger-foreground",
+                )}
+              >
+                {diagnosis.headline}
+              </Text>
               {diagnosis.retryAttempt !== null ? (
                 <Text className="text-xs text-foreground-muted">
                   {gt`Retrying · attempt ${{ attempt: diagnosis.retryAttempt }}`}

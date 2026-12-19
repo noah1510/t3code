@@ -25,6 +25,7 @@ import * as CliError from "effect/cli/CliError";
 import { readBootstrapEnvelope } from "../bootstrap.ts";
 import { resolveServiceLauncherMode } from "../cloud/serviceLauncherClient.ts";
 import * as ServerConfig from "../config.ts";
+import { hasEarlyHttpServerMatching } from "../earlyHttpServer.ts";
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
 import { isProcessAlive, readPersistedServerRuntimeState } from "../serverRuntimeState.ts";
 import { isServerOwnershipHeld } from "../serverOwnership.ts";
@@ -386,6 +387,15 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
       onSome: (value) => Effect.succeed(value),
       onNone: () => {
         if (mode === "desktop") {
+          return Effect.succeed(ServerConfig.DEFAULT_PORT);
+        }
+        if (
+          hasEarlyHttpServerMatching({
+            host: host ?? "127.0.0.1",
+            port: ServerConfig.DEFAULT_PORT,
+            privateNetworkOnly,
+          })
+        ) {
           return Effect.succeed(ServerConfig.DEFAULT_PORT);
         }
         return selectAutomaticPort(ServerConfig.DEFAULT_PORT, host);

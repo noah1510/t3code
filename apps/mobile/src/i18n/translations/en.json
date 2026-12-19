@@ -117,6 +117,7 @@
   "048e5d07e2ae001e": "Your transcription choice changed.",
   "a10ccb794f8ad2a5": "Install a transcription model for this environment in Settings → Voice, then try again.",
   "8d43a9845a4ebde2": ["Waiting for ", ["environment"], " to approve this device"],
+  "fef1b5fdb4ae83f5": ["Starting ", ["environment"], "..."],
   "710b4429b8e77959": "You are offline",
   "cb9df5ba8a245f8d": ["Connecting to ", ["environment"], "..."],
   "47f91f5f7d17acdf": ["Reconnecting to ", ["environment"], "..."],
@@ -2227,6 +2228,7 @@
   "c6dc5a0c83a29571": "Sign in once to connect to all your computers.",
   "7359ca37864018a9": "Connect locally instead",
   "099277a4acd415fa": "Pair with a QR code or address",
+  "68ef7cc6c3cc27bb": "Starting",
   "51152091b17b1cf2": "Connect to all your computers automatically.",
   "f98291ef4a631feb": ["On desktop, open Sharing & access or run ", ["command"], "."],
   "be83fe1c42b81898": "Or enter the address and code",
@@ -7144,6 +7146,16 @@
   "061db4286660c980": "This device is offline",
   "7ada273df5553bca": "This device is still loading its T3 Connect sign-in",
   "bc1e9f13486ec3a5": [["host"], " is waiting for someone to approve this device"],
+  "7517c358b2204866": [
+    "T3 Code on ",
+    ["host"],
+    " is upgrading its database (",
+    ["current"],
+    " of ",
+    ["total"],
+    ")"
+  ],
+  "c5f9bb3db2644262": ["T3 Code on ", ["host"], " is starting up"],
   "48914c27b7c236c1": [["host"], " runs an older T3 Code"],
   "1264a8595d7f54c0": "This device's clock is off",
   "7f1fbbeca06af652": [["host"], " is not linked to your T3 Connect account"],
@@ -7185,6 +7197,7 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
+  "a0150f5147b9db5b": "Wait a moment. T3 Code connects automatically once startup finishes.",
   "2cdb53a074eaf3e2": ["Update T3 Code on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Turn on automatic date and time on this device and on ",
@@ -7286,6 +7299,7 @@
   "967e098b5f1cd486": "Available",
   "e5178e2feb17b236": "Connecting...",
   "fc6c336587b4276a": "Waiting for approval on the host",
+  "b3ee9d0b42e621a8": "Starting T3 Code…",
   "ad23f0f364e5ddc1": ["Failed to connect. Reconnecting... Reason: ", ["error"]],
   "41fc7348cf720a15": "Reconnecting...",
   "3f7a4f552eb9ee75": "Connected",
@@ -7479,6 +7493,7 @@
     ["timeoutMs"],
     "ms."
   ],
+  "789569740dc5c777": ["Upgrading database (", ["current"], " of ", ["total"], ")"],
   "62111f83eab9de94": [
     "Remote environment endpoint returned an invalid response from ",
     ["url"],
@@ -8192,6 +8207,16 @@
   "826ca2fdfddfd546": ["Running ", ["hook"], "..."],
   "73ae933280f91012": "Syncing threads...",
   "4b1d10bc052bf149": "Loading threads...",
+  "f1e3caa9293b137e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Starting ", ["count"], " environment"],
+        "other": ["Starting ", ["count"], " environments"]
+      }
+    ]
+  ],
   "b657e8b493467eb8": ["Reconnecting to ", ["environment"]],
   "d4efac8239be04b7": [
     [
@@ -8208,6 +8233,7 @@
   "e5739bec88e46560": "Add an environment to load projects and start coding sessions.",
   "b0a2aea74890dbd9": "Environment unavailable",
   "a1b1ad7638c27b05": "The saved environment is offline. Check the URL or start the environment, then retry.",
+  "1889b7810ee6cdad": "The app will connect as soon as startup finishes.",
   "4232ec1946495fe2": "Loading threads",
   "45309e4e87cd56db": "Connecting to environment",
   "552e6bb504844616": "Loading projects and threads from the saved environment.",

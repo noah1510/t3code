@@ -9,6 +9,7 @@ import {
   mapRemoteEnvironmentError,
 } from "./errors.ts";
 import { ManagedRelayRequestFailedError } from "../relay/managedRelay.ts";
+import { RemoteEnvironmentServerStartingError } from "../rpc/http.ts";
 
 describe("mapManagedRelayError", () => {
   it("retries a tunnel that is still being set up, and blocks other refusals", () => {
@@ -122,6 +123,27 @@ describe("mapRemoteEnvironmentError / mapRemoteDpopEnvironmentError", () => {
       _tag: "ConnectionBlockedError",
       reason: "authentication",
       failureCause: "dpop_proof_rejected",
+    });
+
+    expect(
+      mapRemoteEnvironmentError(
+        new RemoteEnvironmentServerStartingError({
+          requestUrl: "http://127.0.0.1:3773/.well-known/t3/environment",
+          migration: { current: 2, total: 5 },
+          retryAfterMs: 1_000,
+        }),
+        "direct",
+      ),
+    ).toMatchObject({
+      _tag: "ConnectionTransientError",
+      reason: "server-starting",
+      failureCause: "server_starting",
+      httpStatus: 503,
+      migrationProgress: { current: 2, total: 5 },
+      retryAfterMs: 1_000,
+      detail: "Upgrading database (2 of 5)",
+      hop: "server",
+      via: "direct",
     });
   });
 });

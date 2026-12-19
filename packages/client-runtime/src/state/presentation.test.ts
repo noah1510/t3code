@@ -3,11 +3,20 @@ import { EnvironmentId, type ServerConfig } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
-import { AVAILABLE_CONNECTION_STATE, PrimaryConnectionTarget } from "../connection/model.ts";
+import {
+  AVAILABLE_CONNECTION_STATE,
+  ConnectionTransientError,
+  PrimaryConnectionTarget,
+} from "../connection/model.ts";
 import {
   createEnvironmentPresentationAtoms,
   createEnvironmentSummaryAtoms,
 } from "./presentation.ts";
+import {
+  deriveHomeEmptyState,
+  projectWorkspaceState,
+  workspaceConnectionStatusPresentation,
+} from "./workspace.ts";
 import type { EnvironmentCatalogState } from "./connections.ts";
 
 const FIRST = EnvironmentId.make("first");
@@ -168,6 +177,94 @@ describe("presentations with providers", () => {
     } finally {
       stopPresentations();
       stopSummaries();
+      h.registry.dispose();
+    }
+  });
+
+  it("propagates serverStarting into workspace status and shows the single environment status", () => {
+    const h = harness();
+    const stop = h.registry.subscribe(h.environmentsAtom, () => {});
+    const emptyShell = { hasSnapshot: false, hasSynchronizingShell: false, firstError: null };
+    try {
+      h.registry.set(h.catalog, {
+        isReady: true,
+        entries: new Map([[FIRST, entry(FIRST, "localhost")]]),
+      });
+      const project = () =>
+        projectWorkspaceState({
+          isReady: true,
+          networkStatus: "online",
+          environments: h.registry.get(h.environmentsAtom),
+          shellSummary: emptyShell,
+          hasSyncingConnectedEnvironment: false,
+        });
+
+      h.registry.set(
+        h.state,
+        AsyncResult.success({
+          ...AVAILABLE_CONNECTION_STATE,
+          desired: true,
+          network: "online",
+          phase: "connecting",
+          attempt: 1,
+        }),
+      );
+      expect(workspaceConnectionStatusPresentation(project())).toEqual({
+        label: "Connecting to localhost",
+        showsProgress: true,
+        syncing: false,
+      });
+
+      h.registry.set(
+        h.state,
+        AsyncResult.success({
+          ...AVAILABLE_CONNECTION_STATE,
+          desired: true,
+          network: "online",
+          phase: "backoff",
+          attempt: 2,
+          retryAt: 1_000,
+          lastFailure: new ConnectionTransientError({
+            reason: "server-starting",
+            detail: "Upgrading database (2 of 5)",
+            migrationProgress: { current: 2, total: 5 },
+          }),
+        }),
+      );
+      expect(h.registry.get(h.environmentsAtom)[0]?.serverStarting).toBe(true);
+      expect(workspaceConnectionStatusPresentation(project())).toEqual({
+        label: "Upgrading database (2 of 5)",
+        showsProgress: true,
+        syncing: false,
+      });
+      expect(deriveHomeEmptyState(project(), 0)).toMatchObject({
+        title: "Upgrading database (2 of 5)",
+        loading: true,
+      });
+
+      h.registry.set(
+        h.state,
+        AsyncResult.success({
+          ...AVAILABLE_CONNECTION_STATE,
+          desired: true,
+          network: "online",
+          phase: "backoff",
+          attempt: 3,
+          retryAt: 2_000,
+          lastFailure: new ConnectionTransientError({
+            reason: "network",
+            detail: "ECONNREFUSED",
+          }),
+        }),
+      );
+      expect(h.registry.get(h.environmentsAtom)[0]?.serverStarting).toBeUndefined();
+      expect(workspaceConnectionStatusPresentation(project())).toEqual({
+        label: "Reconnecting to localhost",
+        showsProgress: false,
+        syncing: false,
+      });
+    } finally {
+      stop();
       h.registry.dispose();
     }
   });

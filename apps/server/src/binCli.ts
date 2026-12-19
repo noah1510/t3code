@@ -41,6 +41,7 @@ import type { connectCommand, statusCommand, upCommand } from "./cli/up.ts";
 import type { updateCommand } from "./cli/update.ts";
 import type { workflowCommand } from "./cli/workflow.ts";
 import { hasCloudPublicConfig } from "./cloud/hasCloudPublicConfig.ts";
+import { closeUnclaimedEarlyHttpServer } from "./earlyHttpServer.ts";
 import { extendConnectionAttemptTimeout, keepOutboundFetchOnHttp1 } from "./outboundHttp.ts";
 
 const layerCliRuntime = Layer.mergeAll(
@@ -437,6 +438,7 @@ export function runCli() {
           }),
     ),
     Effect.scoped,
+    Effect.ensuring(Effect.promise(() => closeUnclaimedEarlyHttpServer())),
     Effect.provide(layerCliRuntime),
     // runMain reports a fatal error with console.log, which corrupts `--json` output on stdout.
     Effect.tapCause((cause) =>

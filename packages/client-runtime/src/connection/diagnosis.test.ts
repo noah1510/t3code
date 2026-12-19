@@ -17,6 +17,7 @@ import {
   type SupervisorConnectionState,
 } from "./model.ts";
 import { ManagedRelayRequestFailedError } from "../relay/managedRelay.ts";
+import { RemoteEnvironmentServerStartingError } from "../rpc/http.ts";
 
 const backoff = (lastFailure: ConnectionAttemptError): SupervisorConnectionState => ({
   ...AVAILABLE_CONNECTION_STATE,
@@ -131,6 +132,24 @@ describe("presentConnectionDiagnosis", () => {
     expect(expired?.retryAttempt).toBeNull();
     expect(expired?.facts).toContainEqual(["Attempts", "1"]);
     expect(expired?.steps.join(" ")).toContain("session on Mac mini expired");
+
+    const starting = diagnose(
+      backoff(
+        mapRemoteEnvironmentError(
+          new RemoteEnvironmentServerStartingError({
+            requestUrl: "http://127.0.0.1:3773/.well-known/t3/environment",
+            migration: { current: 2, total: 5 },
+            retryAfterMs: 1_000,
+          }),
+          "direct",
+        ),
+      ),
+      "direct",
+    );
+    expect(starting?.headline).toBe("T3 Code on Mac mini is upgrading its database (2 of 5)");
+    expect(starting?.steps).toEqual([
+      "Wait a moment. T3 Code connects automatically once startup finishes.",
+    ]);
     expect(expired?.facts).toContainEqual(["Cause", "session_expired"]);
 
     const revoked = diagnose(
