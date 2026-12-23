@@ -189,7 +189,9 @@ async function prepareSystemPlayback(
   from?: number,
 ) {
   const voices =
-    settings.voice || Platform.OS === "android" ? await Speech.getAvailableVoicesAsync() : [];
+    settings.voice || Platform.OS === "android"
+      ? await Speech.getAvailableVoicesAsync().catch(() => [])
+      : [];
   signal.throwIfAborted();
   const matchedVoice = voices.find((voice) => voice.identifier === settings.voice);
   return systemPlayback(

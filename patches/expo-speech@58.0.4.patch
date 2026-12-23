@@ -1,0 +1,341 @@
+diff --git a/android/src/main/java/expo/modules/speech/SpeechModule.kt b/android/src/main/java/expo/modules/speech/SpeechModule.kt
+index af958a56b6..824db8f433 100644
+--- a/android/src/main/java/expo/modules/speech/SpeechModule.kt
++++ b/android/src/main/java/expo/modules/speech/SpeechModule.kt
+@@ -38,29 +38,55 @@ class SpeechModule : Module() {
+       TextToSpeech.getMaxSpeechInputLength()
+     }
+ 
+-    OnActivityDestroys {
+-      textToSpeech.shutdown()
++    // TextToSpeech binds to appContext.reactContext (not the Activity), so only tear it down when
++    // the module itself is destroyed; Activity destruction in headless/foreground-service sessions
++    // otherwise leaves ttsState stuck in READY with a shut-down TextToSpeech instance.
++    OnDestroy {
++      synchronized(this@SpeechModule) {
++        shutdownTextToSpeechLocked()
++      }
+     }
+ 
+     AsyncFunction<Boolean>("isSpeaking") {
+-      textToSpeech.isSpeaking
++      synchronized(this@SpeechModule) {
++        _textToSpeech?.isSpeaking == true
++      }
+     }
+ 
+     AsyncFunction("getVoices") { promise: Promise ->
+-      when (ttsState) {
+-        TtsState.READY -> promise.resolve(getVoices())
+-        TtsState.FAILED -> promise.resolve(emptyList<VoiceRecord>())
+-        TtsState.PENDING -> {
+-          delayedGetVoices.add(promise)
+-
+-          // Init TTS, the promise will be fulfilled after onInit
+-          textToSpeech
++      synchronized(this@SpeechModule) {
++        when (ttsState) {
++          TtsState.READY -> {
++            val tts = _textToSpeech
++            if (tts == null) {
++              ttsState = TtsState.PENDING
++              delayedGetVoices.add(promise)
++              ensureTextToSpeechLocked()
++            } else {
++              promise.resolve(getVoices(tts))
++            }
++          }
++          TtsState.FAILED -> {
++            ttsState = TtsState.PENDING
++            delayedGetVoices.add(promise)
++            ensureTextToSpeechLocked()
++          }
++          TtsState.PENDING -> {
++            delayedGetVoices.add(promise)
++
++            // Init TTS, the promise will be fulfilled after onInit
++            ensureTextToSpeechLocked()
++          }
+         }
+       }
+     }
+ 
+     AsyncFunction<Unit>("stop") {
+-      textToSpeech.stop()
++      synchronized(this@SpeechModule) {
++        delayedUtterances.clear()
++        _textToSpeech?.stop()
++      }
++      Unit
+     }
+ 
+     AsyncFunction("speak") { id: String, text: String, options: SpeechOptions ->
+@@ -68,25 +94,40 @@ class SpeechModule : Module() {
+         throw SpeechInputIsToLongException()
+       }
+ 
+-      when (ttsState) {
+-        TtsState.READY -> speakOut(id, text, options)
+-        TtsState.FAILED -> sendEvent(speakingErrorEvent, idToMap(id))
+-        TtsState.PENDING -> {
+-          delayedUtterances.add(Utterance(id, text, options))
++      synchronized(this@SpeechModule) {
++        when (ttsState) {
++          TtsState.READY -> {
++            val tts = _textToSpeech
++            if (tts == null) {
++              ttsState = TtsState.PENDING
++              delayedUtterances.add(Utterance(id, text, options))
++              ensureTextToSpeechLocked()
++            } else {
++              speakOutLocked(tts, id, text, options, retried = false)
++            }
++          }
++          TtsState.FAILED -> {
++            ttsState = TtsState.PENDING
++            delayedUtterances.add(Utterance(id, text, options))
++            ensureTextToSpeechLocked()
++          }
++          TtsState.PENDING -> {
++            delayedUtterances.add(Utterance(id, text, options))
+ 
+-          // init TTS, speaking will be available only after onInit
+-          textToSpeech
++            // init TTS, speaking will be available only after onInit
++            ensureTextToSpeechLocked()
++          }
+         }
+       }
+       Unit
+     }
+   }
+ 
+-  private fun getVoices(): List<VoiceRecord> {
++  private fun getVoices(tts: TextToSpeech): List<VoiceRecord> {
+     val nativeVoices = try {
+-      textToSpeech.voices.toList()
+-    } catch (err: Exception) {
+-      throw SpeechUnableToGetVoicesException(err)
++      tts.voices?.toList().orEmpty()
++    } catch (_: Exception) {
++      return emptyList()
+     }
+ 
+     return nativeVoices.map {
+@@ -105,14 +146,20 @@ class SpeechModule : Module() {
+     }
+   }
+ 
+-  private fun speakOut(id: String, text: String, options: SpeechOptions) {
+-    options.pitch?.let(textToSpeech::setPitch)
+-    options.rate?.let(textToSpeech::setSpeechRate)
+-
+-    textToSpeech.language = options.language?.let {
++  private fun speakOutLocked(
++    tts: TextToSpeech,
++    id: String,
++    text: String,
++    options: SpeechOptions,
++    retried: Boolean
++  ) {
++    options.pitch?.let(tts::setPitch)
++    options.rate?.let(tts::setSpeechRate)
++
++    tts.language = options.language?.let {
+       try {
+         val locale = Locale.Builder().setLanguage(it).build()
+-        val languageAvailable = textToSpeech.isLanguageAvailable(locale)
++        val languageAvailable = tts.isLanguageAvailable(locale)
+ 
+         return@let if (
+           languageAvailable != TextToSpeech.LANG_MISSING_DATA &&
+@@ -128,9 +175,12 @@ class SpeechModule : Module() {
+     } ?: Locale.getDefault()
+ 
+     options.voice?.let { voiceName ->
+-      textToSpeech.voices
+-        .firstOrNull { it.name == voiceName }
+-        ?.let(textToSpeech::setVoice)
++      try {
++        tts.voices
++          ?.firstOrNull { it.name == voiceName }
++          ?.let(tts::setVoice)
++      } catch (_: Exception) {
++      }
+     }
+ 
+     val params = Bundle().apply {
+@@ -140,66 +190,117 @@ class SpeechModule : Module() {
+       }
+     }
+ 
+-    textToSpeech.speak(
++    val status = tts.speak(
+       text,
+       TextToSpeech.QUEUE_ADD,
+       params,
+       id
+     )
++    if (status == TextToSpeech.ERROR) {
++      if (!retried) {
++        // Rebind if Android killed the background TTS service while the module stayed alive.
++        _textToSpeech?.shutdown()
++        _textToSpeech = null
++        ttsState = TtsState.PENDING
++        delayedUtterances.add(Utterance(id, text, options, retried = true))
++        ensureTextToSpeechLocked()
++      } else {
++        sendEvent(speakingErrorEvent, idToMap(id))
++      }
++    }
++  }
++
++  private fun shutdownTextToSpeechLocked() {
++    _textToSpeech?.shutdown()
++    _textToSpeech = null
++    ttsState = TtsState.PENDING
++    while (delayedGetVoices.isNotEmpty()) {
++      delayedGetVoices.poll()?.resolve(emptyList<VoiceRecord>())
++    }
++    delayedUtterances.clear()
++  }
++
++  private fun failPendingLocked() {
++    ttsState = TtsState.FAILED
++    while (delayedGetVoices.isNotEmpty()) {
++      delayedGetVoices.poll()?.resolve(emptyList<VoiceRecord>())
++    }
++    while (delayedUtterances.isNotEmpty()) {
++      val utterance = delayedUtterances.poll() ?: break
++      sendEvent(speakingErrorEvent, idToMap(utterance.id))
++    }
+   }
+ 
+   // TextToSpeech object related code
+ 
+-  private val textToSpeech: TextToSpeech by lazy {
+-    val newTtsInstance = TextToSpeech(appContext.reactContext) { status: Int ->
+-      if (status == TextToSpeech.SUCCESS) {
+-        // synchronize because in some cases this runs on another thread and _textToSpeech is null
++  private fun ensureTextToSpeechLocked() {
++    if (_textToSpeech != null) {
++      return
++    }
++    val context = appContext.reactContext
++    if (context == null) {
++      failPendingLocked()
++      return
++    }
++    var newTtsInstance: TextToSpeech? = null
++    try {
++      newTtsInstance = TextToSpeech(context) { status: Int ->
+         synchronized(this@SpeechModule) {
+-          ttsState = TtsState.READY
+-          _textToSpeech!!.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
++          val currentTts = _textToSpeech
++          if (currentTts == null || (newTtsInstance != null && currentTts !== newTtsInstance)) {
++            return@synchronized
++          }
++          if (status == TextToSpeech.SUCCESS) {
++            ttsState = TtsState.READY
++            currentTts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+ 
+-            override fun onStart(utteranceId: String) {
+-              sendEvent(speakingStartedEvent, idToMap(utteranceId))
+-            }
++              override fun onStart(utteranceId: String) {
++                sendEvent(speakingStartedEvent, idToMap(utteranceId))
++              }
+ 
+-            override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) {
+-              val map = Bundle().apply {
+-                putString("id", utteranceId)
+-                putInt("charIndex", start)
+-                putInt("charLength", end - start)
++              override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) {
++                val map = Bundle().apply {
++                  putString("id", utteranceId)
++                  putInt("charIndex", start)
++                  putInt("charLength", end - start)
++                }
++                sendEvent(speakingWillSayNextStringEvent, map)
+               }
+-              sendEvent(speakingWillSayNextStringEvent, map)
+-            }
+ 
+-            override fun onDone(utteranceId: String) {
+-              sendEvent(speakingDoneEvent, idToMap(utteranceId))
+-            }
++              override fun onDone(utteranceId: String) {
++                sendEvent(speakingDoneEvent, idToMap(utteranceId))
++              }
+ 
+-            override fun onStop(utteranceId: String, interrupted: Boolean) {
+-              sendEvent(speakingStoppedEvent, idToMap(utteranceId))
+-            }
++              override fun onStop(utteranceId: String, interrupted: Boolean) {
++                sendEvent(speakingStoppedEvent, idToMap(utteranceId))
++              }
+ 
+-            override fun onError(utteranceId: String) {
+-              sendEvent(speakingErrorEvent, idToMap(utteranceId))
++              override fun onError(utteranceId: String) {
++                sendEvent(speakingErrorEvent, idToMap(utteranceId))
++              }
++            })
++            if (delayedGetVoices.isNotEmpty()) {
++              val voices = getVoices(currentTts)
++              while (delayedGetVoices.isNotEmpty()) {
++                delayedGetVoices.poll()?.resolve(voices)
++              }
+             }
+-          })
+-          for ((id, text, options) in delayedUtterances) {
+-            speakOut(id, text, options)
+-          }
+-          for (promise in delayedGetVoices) {
+-            promise.resolve(getVoices())
++            while (delayedUtterances.isNotEmpty() && ttsState == TtsState.READY && _textToSpeech === currentTts) {
++              val utterance = delayedUtterances.poll() ?: break
++              speakOutLocked(currentTts, utterance.id, utterance.text, utterance.options, utterance.retried)
++            }
++          } else {
++            currentTts.shutdown()
++            _textToSpeech = null
++            failPendingLocked()
+           }
+         }
+-      } else {
+-        synchronized(this@SpeechModule) {
+-          ttsState = TtsState.FAILED
+-          delayedGetVoices.forEach { it.resolve(emptyList<VoiceRecord>()) }
+-          delayedUtterances.forEach { sendEvent(speakingErrorEvent, idToMap(it.id)) }
+-        }
+       }
++      _textToSpeech = newTtsInstance
++    } catch (_: Exception) {
++      _textToSpeech = null
++      failPendingLocked()
+     }
+-    _textToSpeech = newTtsInstance
+-    newTtsInstance
+   }
+ 
+   // Helpers
+@@ -210,7 +311,8 @@ class SpeechModule : Module() {
+   private data class Utterance(
+     val id: String,
+     val text: String,
+-    val options: SpeechOptions
++    val options: SpeechOptions,
++    val retried: Boolean = false
+   )
+ 
+   private enum class TtsState {
+@@ -219,6 +321,5 @@ class SpeechModule : Module() {
+     FAILED
+   }
+ 
+-  // do not refer to this - it's only needed when initializing `textToSpeech`
+   private var _textToSpeech: TextToSpeech? = null
+ }
