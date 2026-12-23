@@ -296,6 +296,34 @@ it("cancels Android default speech while the native engine initializes", async (
   expect(Speech.speak).not.toHaveBeenCalled();
 });
 
+it("still speaks with default system voice when Android voice lookup rejects", async () => {
+  using _os = vi.spyOn(Platform, "OS", "get").mockReturnValue("android");
+  vi.mocked(Speech.getAvailableVoicesAsync).mockRejectedValueOnce(
+    new Error("Call to function 'ExpoSpeech.getVoices' has been rejected."),
+  );
+  vi.mocked(Speech.speak).mockClear();
+  vi.mocked(Speech.speak).mockImplementation((_text, options) => options?.onDone?.());
+  try {
+    await readAloudController.start("android-voices-error", "Hallo Welt", {
+      ...DEFAULT_READ_ALOUD_SETTINGS,
+      provider: "system",
+      language: "de-DE",
+      voice: "de-de-x-deb-local",
+    });
+    expect(Speech.speak).toHaveBeenCalledWith(
+      "Hallo Welt.",
+      expect.objectContaining({ language: "de-DE" }),
+    );
+    expect(Speech.speak).toHaveBeenCalledWith(
+      "Hallo Welt.",
+      expect.not.objectContaining({ voice: "de-de-x-deb-local" }),
+    );
+    expect(readAloudController.getSnapshot().status).toBe("idle");
+  } finally {
+    readAloudController.stop();
+  }
+});
+
 it.each(["system", "xai"] as const)(
   "keeps %s silent when backgrounded during activation",
   async (provider) => {
