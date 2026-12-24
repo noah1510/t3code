@@ -1,11 +1,6 @@
-import {
-  EnvironmentId,
-  ModelSelection,
-  ProjectId,
-  type ServerConfig,
-  type ServerProvider,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerConfig, ServerProvider, ServerProviderModel } from "@t3tools/contracts/server";
 import * as Schema from "effect/Schema";
 
 function findSelectedModel(

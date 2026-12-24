@@ -8306,44 +8306,8 @@
   "e2eabcf827700e64": "Zum Senden irgendwo tippen",
   "69f66f99ea8edf76": "Zum Unterbrechen irgendwo tippen",
   "94ad15365dd503b3": "Zum Abbrechen irgendwo tippen",
-  "153105fae7a0fffd": [
-    [
-      "active",
-      "plural",
-      {
-        "one": [["active"], " aktiv"],
-        "other": [["active"], " aktiv"]
-      }
-    ],
-    " · ",
-    [
-      "waiting",
-      "plural",
-      {
-        "one": [["waiting"], " wartet"],
-        "other": [["waiting"], " warten"]
-      }
-    ]
-  ],
-  "6b02cb6486376860": [
-    [
-      "active",
-      "plural",
-      {
-        "one": [["active"], " aktiv"],
-        "other": [["active"], " aktiv"]
-      }
-    ],
-    " · ",
-    [
-      "ready",
-      "plural",
-      {
-        "one": [["ready"], " fertig"],
-        "other": [["ready"], " fertig"]
-      }
-    ]
-  ],
+  "153105fae7a0fffd": [["active", "plural", { "one": [["active"], " aktiv"], "other": [["active"], " aktiv"] }], " · ", ["waiting", "plural", { "one": [["waiting"], " wartet"], "other": [["waiting"], " warten"] }]],
+  "6b02cb6486376860": [["active", "plural", { "one": [["active"], " aktiv"], "other": [["active"], " aktiv"] }], " · ", ["ready", "plural", { "one": [["ready"], " fertig"], "other": [["ready"], " fertig"] }]],
   "a2be1b2b273dc571": "Neues Thema",
   "e0aae4399e0146e5": "Hands-Free-Einstellungen",
   "759c9a0f6f932bcb": "Auto-Zuhören pausiert",
@@ -8358,13 +8322,7 @@
   "94abf48838f18345": ["Vorhandenes Projekt „", ["project"], "“ ausgewählt."],
   "539b901aac597ee2": "Projekt konnte nicht eingerichtet werden",
   "22beaf14ce1314c4": [["file"], " v2 schreiben?"],
-  "e120f3c8341d8f66": [
-    "Schreibt den Hands-Free-Assistenten-Prompt (",
-    ["file"],
-    " v2) in „",
-    ["project"],
-    "“."
-  ],
+  "e120f3c8341d8f66": ["Schreibt den Hands-Free-Assistenten-Prompt (", ["file"], " v2) in „", ["project"], "“."],
   "b902075d5c27825b": "Datei schreiben",
   "6353ea8d5a4270f6": [["file"], " aktualisiert"],
   "7639db160acc1157": ["Hands-Free-v2-Anweisungen in „", ["project"], "“ gespeichert."],
@@ -8374,11 +8332,7 @@
   "268b2ca01955f1e1": "Hands-Free starten",
   "42b4cb3edb1713f3": "Minimalistische Sprachansicht zum Kochen und Autofahren",
   "16f4ff0eddff8343": "Hands-Free-Projekt",
-  "15d6ec5c93ab8324": [
-    "Hands-Free-Gespräche bleiben in einem eigenen Projekt mit ",
-    ["file"],
-    " v2, damit normale Coding-Threads unberührt bleiben."
-  ],
+  "15d6ec5c93ab8324": ["Hands-Free-Gespräche bleiben in einem eigenen Projekt mit ", ["file"], " v2, damit normale Coding-Threads unberührt bleiben."],
   "ba30007427030d21": "Keine",
   "1fe8051811293133": ["Automatisch anlegen (", ["name"], ")"],
   "07f854748c03b247": [["file"], " (v2) schreiben"],
@@ -8386,21 +8340,11 @@
   "01f453eb738b7888": "In Thread-Liste ausblenden",
   "61e789d0b57c041b": "Hands-Free-Threads aus der normalen Startansicht heraushalten",
   "b596f5413b4c7b87": "Assistenten-Modell",
-  "0b6669008383c258": [
-    "Wähle einen beliebigen bereiten Provider und ein Modell. Bei Antigravity ist ",
-    ["model"],
-    " mit mittlerem Denken der Standard; niedriges Denken ist die schnellere Alternative."
-  ],
+  "0b6669008383c258": ["Wähle einen beliebigen bereiten Provider und ein Modell. Bei Antigravity ist ", ["model"], " mit mittlerem Denken der Standard; niedriges Denken ist die schnellere Alternative."],
   "fa7267dd9669379d": "Modell",
   "bfe26ebd9eb97d4f": "Standard",
   "c70fb9163b47c74c": "Spracheingabe-Pfad",
-  "310d314d5601dd8b": [
-    "Direktes ",
-    ["protocol"],
-    "-Audio sendet kompakte ",
-    ["format"],
-    "-Aufnahmen ohne separaten Transkriptionsschritt direkt an das Modell."
-  ],
+  "310d314d5601dd8b": ["Direktes ", ["protocol"], "-Audio sendet kompakte ", ["format"], "-Aufnahmen ohne separaten Transkriptionsschritt direkt an das Modell."],
   "7dddc6041024983f": "Das gewählte Modell unterstützt keinen nativen Audio-Input; stattdessen wird konfigurierte Spracherkennung verwendet.",
   "a97bd112516c849d": ["Direktes ", ["protocol"], "-Audio"],
   "283c6b5b6b193601": "Standard für audiofähige Modelle: schneller und stärker bei gemischten Fachbegriffen.",
@@ -8413,11 +8357,7 @@
   "253a6e8e59ca7bf1": ["Spracherkennung (", ["acronym"], ")"],
   "5292d62665566e87": ["Vorlesen (", ["acronym"], ")"],
   "e55b6868eba798d4": "Session",
-  "da13926753796c92": [
-    "Der Phase-1-Prototyp führt Hands-Free-Assistenten-Turns im Modus ",
-    ["mode"],
-    " ohne Freigabe-Rückfragen aus."
-  ],
+  "da13926753796c92": ["Der Phase-1-Prototyp führt Hands-Free-Assistenten-Turns im Modus ", ["mode"], " ohne Freigabe-Rückfragen aus."],
   "216ecbcfc1fe937d": "Nach Antwort automatisch zuhören",
   "cb01cd6f9bc8d898": "Mikrofon nach jeder gesprochenen Antwort automatisch öffnen",
   "4c3fd25938896d23": ["„", ["name"], "“ mit ", ["file"], " v2 anlegen"],
@@ -8428,26 +8368,8 @@
   "9c877e55be9d9d46": "Sprechen",
   "91c1ef8929f3d9d0": "Senden",
   "39e47645ab0355c7": "Stopp",
-  "5d8485d424747831": [
-    [
-      "waiting",
-      "plural",
-      {
-        "one": [["waiting"], " wartend"],
-        "other": [["waiting"], " wartend"]
-      }
-    ]
-  ],
-  "09721c17c6e31932": [
-    [
-      "active",
-      "plural",
-      {
-        "one": [["active"], " aktiv"],
-        "other": [["active"], " aktiv"]
-      }
-    ]
-  ],
+  "5d8485d424747831": [["waiting", "plural", { "one": [["waiting"], " wartend"], "other": [["waiting"], " wartend"] }]],
+  "09721c17c6e31932": [["active", "plural", { "one": [["active"], " aktiv"], "other": [["active"], " aktiv"] }]],
   "b9a76837f247181c": "Keine aktiven Threads",
   "94bafb896c0f3d8d": "Hands-Free ist aus",
   "047e3a8159f00eeb": "Aktiviere Hands-Free auf dem Handy unter Einstellungen → Labs.",
