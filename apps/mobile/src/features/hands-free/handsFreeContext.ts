@@ -2,13 +2,8 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-import type {
-  EnvironmentId,
-  OrchestrationV2ThreadProjection,
-  ProjectId,
-  RunId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import type { EffectiveHandsFreeInputMode } from "./handsFreeSettings";
 import { isHandsFreeProject, type HandsFreeProjectMatcher } from "./handsFreeProjectModel";
 

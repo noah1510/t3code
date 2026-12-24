@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
-import type { EnvironmentId, ModelSelection, ProjectId } from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { getLocale, useGT } from "gt-react-native";
 import { useMemo, useState } from "react";
 import { ScrollView as NativeScrollView } from "react-native";

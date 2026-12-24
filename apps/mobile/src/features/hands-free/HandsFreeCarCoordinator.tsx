@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useLocale } from "gt-react-native";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";

@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { part, plural, useGT } from "gt-react-native";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { BackHandler, Pressable, View } from "react-native";
